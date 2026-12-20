@@ -49,7 +49,7 @@ The HTML dashboard works offline and contains synthetic data. MetaTrader 5 is no
 
 ## License
 
-There is currently no license file in this repository. Public source availability alone does not grant permission to reuse, modify, or distribute the code. See [GitHub's guidance for repositories without a license](https://choosealicense.com/no-permission/).
+TradeScope is distributed under the [Apache License 2.0](LICENSE). The license permits use, modification, and redistribution subject to its terms. It includes an express patent grant from contributors and does not grant trademark rights. Include a copy of the license and retain applicable notices when distributing copies or derivative works.
 
 ## Maintainer and contributions
 
