@@ -1,0 +1,32 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>TradeScope · Synthetic</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c141f;color:#e7edf7;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,880px);margin:5vh auto;padding:1rem}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+b{color:#61debe}small{color:#9eafc6;font-weight:600;letter-spacing:.06em}
+h1{font-size:clamp(23px,4vw,36px);line-height:1.15;letter-spacing:-.03em}
+section{background:#142335;border:1px solid #263d54;padding:1.25rem;border-radius:14px;margin:1rem 0}
+strong{font-variant-numeric:tabular-nums;font-size:1.5rem;display:block;margin:.4rem 0}
+p{margin:.5rem 0;color:#bdcce1}aside{color:#ffc991;border-left:3px solid #ecae64;padding-left:1rem}
+div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1rem}
+article{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;white-space:nowrap;padding:.6rem;border-bottom:1px solid #30445a}
+th{color:#9eafc6}td:first-child,th:first-child{text-align:left}
+</style><main><header><b>TradeScope</b><small>ДЕМО · SYNTHETIC DATA</small></header><h1>Что видно получателю · Disclosure review</h1>
+<p>Только для владельца · Owner only</p>
+<div><section><b>01 · Подробный / Detailed</b>
+<strong>-250.29 USD</strong><p>Дата и минута, инструмент, объём, результат каждой сделки.</p>
+<p>Date, minute, asset, volume and individual results.</p>
+<aside>Уникальных сочетаний / Unique combinations · 1</aside></section>
+<section><b>02 · Сводка / Summary</b><strong>[-500, 0) USD</strong>
+<p>5–9 операций. Точные значения и отдельные строки исключены.</p>
+<p>5–9 trades. No individual records or exact totals.</p>
+<aside>Анонимность не гарантирована. Residual risk remains.</aside></section></div>
+<section><small>ПЕРЕСЕЧЕНИЕ · OVERLAP</small><h2>Разность двух итогов раскрывает сделку</h2>
+<p>В обоих файлах совпадают 6 операций. Только в первом есть ещё одна.</p>
+<strong>-250.29 − 481.00 = -731.29 USD</strong>
+<p>One extra trade can be identified by subtracting two totals.</p></section>
+<aside>Повторная сводка с пересечением заблокирована в модели. Overlapping summary blocked in this demo.</aside></main></html>

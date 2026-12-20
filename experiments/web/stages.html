@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TradeScope · WARM-05</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf1ff;background:#0a111d;font:14px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1240px,94%);margin:24px auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:700;letter-spacing:-.7px}em{font-style:normal;color:#62e1c4}
+small,p,.dim{font-size:13px;color:#a6b8ce}small{font-size:12px}p,h2,h1{margin:0}
+h1{font-size:clamp(23px,3vw,34px);line-height:1.24;margin:29px 0 7px;letter-spacing:-.7px}
+h2{font-size:18px}button{background:#152233;border:1px solid #33465b;color:inherit;font:inherit;border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{color:#62e1c4;border-color:#579c96;background:#163132}
+button:hover{border-color:#c1d9e8}.tag{border-radius:18px;background:#1a293c;padding:5px 10px;font-size:12px;color:#adbfda}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 18px}
+article,section{background:#121d2c;border:1px solid #253448;border-radius:14px;padding:18px;min-width:0}
+section{margin:20px 0 22px}.big{font-size:25px;font-weight:620;letter-spacing:-.5px;margin:7px 0;color:var(--c)}
+.picks{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.picks button{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 14px}th,td{text-align:right;padding:8px 4px;border-bottom:1px solid #283749}th{font-size:13px;color:#a4b7cf;font-weight:500}th:first-child,td:first-child{text-align:left}th:not(:first-child){width:19%;font-weight:600}
+.lane{display:grid;grid-template-columns:59px 1fr 56px;gap:5px;font-size:12px;align-items:center;height:28px}
+.lane:hover{background:#243345}.lane b{text-align:right;font-size:12px;font-weight:500}.lane i{position:relative;background:repeating-linear-gradient(90deg,#26394e 0 1px,transparent 1px calc(100%/var(--n)));height:100%}
+.lane i:before{content:'';position:absolute;top:10px;left:var(--l);width:var(--w);height:8px;background:var(--c);border-radius:3px}
+.lane i:after{content:'';position:absolute;top:10px;left:var(--t);background:#fff;width:2px;height:8px}
+.scale{display:flex;justify-content:space-between;margin:9px 60px 0 63px;color:#91a5bd;font-size:11px}
+.summary{display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:8px;border-top:1px solid #283749}
+.warn{color:#ff9797}.bullet{color:var(--c);margin-right:6px}#legend{margin-top:8px}
+@media(max-width:980px){#cards{grid-template-columns:1fr}#cards article{padding:15px}.lane{height:25px}}
+@media(max-width:650px){section{padding:11px}th,td{font-size:12px;padding:7px 2px}th:not(:first-child){width:20%}.long{display:none}header{gap:4px}small{font-size:11px}}
+</style></head>
+<body><main>
+<header><div class="logo">Trade<em>Scope</em> <small> &nbsp; / &nbsp; WARM-05</small></div>
+<div class="picks"><span class="tag">MT5 · DEMO</span><button id="lang">EN</button></div></header>
+<h1 id="title"></h1><p id="context"></p>
+<section><div class="row"><h2 id="overview"></h2><em id="checks"></em></div><table id="numbers"></table>
+<p id="note"></p></section>
+<div class="row"><h2 id="compare"></h2><div class="picks" id="buttons"></div></div>
+<p id="legend"></p>
+<div id="cards"></div>
+<p id="foot"></p></main>
+<script>
+const d=/*DATA*/;
+let en=false,block=1;
+const el=id=>document.getElementById(id);
+const tr=(a,b)=>en?b:a;
+const fmt=(n,digits=2)=>n.toLocaleString(en?'en-US':'ru-RU',{maximumFractionDigits:digits});
+const modes=['A','B','C'],colors=['#86a7ff','#f4be73','#62e1c4'];
+const names=()=>tr(['Все сразу','Шаг 500 мс','Парами'],['All at once','500 ms steps','In pairs']);
+function render(){
+ document.documentElement.lang=en?'en':'ru';el('lang').innerText=en?'RU':'EN';
+ const sec=tr(' с',' s'),ms=tr(' мс',' ms');
+ el('title').innerText=tr('Прогрев десяти инструментов','Warming up ten instruments');
+ el('context').innerText=tr('20 декабря 2026 · 9 запусков MT5 · ','20 December 2026 · 9 MT5 restarts · ')+fmt(d.per_run)+tr(' тиков в каждом проходе',' ticks per run');
+ el('checks').innerText=tr('Совпали все 90 потоков','All 90 streams matched');
+ el('overview').innerText=tr('Медианы трёх запусков','Median of three restarts');
+ const fields=[
+ ['first','Первая пара готова','First symbol ready',sec,1000],
+ ['all_ready','Все 10 готовы','All 10 ready',sec,1000],
+ ['all_data','Все получили первый тик','All received a tick',sec,1000],
+ ['cpu','CPU за 8 с','CPU over 8 s','%',1],
+ ['peak','Пик CPU за ≈1 с','Peak CPU over ≈1 s','%',1],
+ ['ram','Пик памяти MT5','Peak MT5 RAM',tr(' МиБ',' MiB'),1],
+ ['max_gap','Худший интервал','Worst interval',ms,1],
+ ['gaps_1s','Интервалы ≥ 1 с','Intervals ≥ 1 s','',1]
+ ];
+ el('numbers').innerHTML='<thead><tr><th>'+tr('Показатель','Metric')+'</th>'+modes.map((k,i)=>`<th style="color:${colors[i]}">${k}<span class="long"> · ${names()[i]}</span></th>`).join('')+'</tr></thead><tbody>'+
+ fields.map(([key,ru,eng,unit,scale])=>'<tr><td>'+tr(ru,eng)+'</td>'+modes.map(k=>{
+ const n=d.summary[k][key];
+ return `<td class="${key==='gaps_1s'&&n>0?'warn':''}">${fmt(n/scale)}${unit}</td>`
+ }).join('')+'</tr>').join('')+'</tbody>';
+ el('note').innerText=tr('Последние две строки показывают максимум и число длинных интервалов за все три запуска схемы. CPU и рабочий набор измерены у всего процесса терминала.','The final two rows show the maximum and count over all three runs per strategy. CPU and working set cover the entire terminal.');
+ el('compare').innerText=tr('Порядок запуска','Start order');
+ el('buttons').innerHTML=[1,2,3].map(n=>`<button aria-pressed="${block===n}" onclick="block=${n};render()">${tr('Серия ','Block ')}${n}</button>`).join('');
+ el('legend').innerText=tr('Цветная полоса — чтение истории. Белая метка — первая порция с тиками. Справа указано время готовности от общего сигнала.','Color bars show warm-up. White markers show the first batch with ticks. Right column shows time to readiness from the common signal.');
+ const max=Math.ceil(Math.max(...d.trials.map(t=>t.all_data))/1000);
+ el('cards').innerHTML=modes.map((k,i)=>{
+ const r=d.trials.find(t=>t.mode===k&&t.block===block);
+ return `<article style="--c:${colors[i]};--n:${max}"><h2><span class="bullet">${k}</span>${names()[i]}</h2><div class="big">${fmt(r.all_ready/1000,3)}${sec}</div><small>${tr('До готовности всех инструментов','Until all symbols ready')}</small>
+ <div class="scale">${Array.from({length:max+1},(_,x)=>'<span>'+x+'</span>').join('')}</div>
+ ${r.lanes.map(l=>`<div class="lane" title="${l.name} · ${l.start} → ${l.ready}${ms}"><span>${l.name}</span><i style="--l:${l.start/(max*10)}%;--w:${(l.ready-l.start)/(max*10)}%;--t:${l.first_tick/(max*10)}%"></i><b>${fmt(l.ready/1000,3)}${sec}</b></div>`).join('')}
+ <div class="summary"><small>${tr('Худший интервал','Worst interval')}</small><b class="${r.gap>=1000?'warn':''}">${fmt(r.gap)}${ms}</b></div></article>`
+ }).join('');
+ el('foot').innerText=tr('Исторические тики MT5 · Ускорение 20× · Таймер 250 мс · Первый интервал после прогрева включён. Задержка исполнения ордера не измерялась.','Archived MT5 ticks · 20× replay · 250 ms timer · First interval after warm-up included. Order execution latency was not measured.');
+}
+el('lang').onclick=()=>{en=!en;render()};render();
+</script></body></html>

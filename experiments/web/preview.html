@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeScope • DEMO / SYNTHETIC DATA</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0b1019;--panel:#111925;--alt:#162130;--line:#243042;--text:#edf3fb;--mute:#99abc3;--green:#4cdec3;--red:#ff8190;--yellow:#ffc177;--blue:#8daaff;--rail:#0d1420;--wash:#13282a}
+:root.light{color-scheme:light;--bg:#eff3f8;--panel:white;--alt:#f1f5fa;--line:#dce4ef;--text:#142033;--mute:#576a81;--green:#007965;--red:#ba3448;--yellow:#a75503;--blue:#335dcc;--rail:#f9fbff;--wash:#dff5f0}
+body{margin:0;color:var(--text);background:var(--bg);font:14px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer;padding:8px 11px;min-width:0}
+button:hover,select:hover,tbody tr:hover{background:var(--alt);border-color:var(--mute)}
+button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--green)}
+svg{vertical-align:middle;overflow:visible}
+aside{position:fixed;inset:0 auto 0 0;width:212px;background:var(--rail);border-right:1px solid var(--line);padding:26px 15px;display:flex;flex-direction:column;z-index:2}
+.brand{font-size:21px;font-weight:650;letter-spacing:-.7px;display:flex;gap:11px;align-items:center;margin:0 10px 38px}
+.brand b{color:var(--green);font-weight:650}
+small,.muted,label,th{font-size:12px;color:var(--mute);font-weight:450}
+.caption{font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:1.55px;color:var(--mute)}
+nav{display:flex;gap:6px;flex-direction:column}
+nav button,.ghost{background:none;border-color:transparent;text-align:left;color:var(--mute)}
+nav button{padding:12px;display:flex;gap:12px;align-items:center;white-space:nowrap;font-weight:500}
+.active,nav button.active:hover{color:var(--green);background:var(--wash);border-color:transparent}
+.railfoot{margin-top:auto;padding:12px 9px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.35px;font-weight:600;white-space:nowrap;padding:5px 9px;border-radius:6px;background:var(--alt);color:var(--mute)}
+.demo{color:var(--yellow);border:1px solid color-mix(in srgb,var(--yellow) 25%,transparent);background:color-mix(in srgb,var(--yellow) 8%,transparent);font-size:10px}
+main{margin-left:212px;padding:27px clamp(16px,2.4vw,48px) 32px;max-width:1980px}
+.flex,.between,.actions,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.actions{gap:7px}
+h1,h2,h3,p{margin:0}
+h1{font-size:27px;letter-spacing:-.85px;font-weight:620}
+h2{font-size:17px;font-weight:600;letter-spacing:-.3px}
+h3{font-size:14px;font-weight:600}
+p{color:var(--mute);line-height:1.6}
+.filters{margin:22px 0 17px;gap:8px}
+.filters select,.filters input{font-size:13px;max-width:166px}
+.filters .switch{margin-left:auto}
+.switch{display:inline-flex;background:var(--panel);padding:3px;border-radius:9px;border:1px solid var(--line)}
+.switch button{padding:5px 12px;border:0;font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:0}
+.pad{padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{padding:17px 19px;position:relative;overflow:hidden}
+.value{font-size:clamp(21px,1.9vw,31px);letter-spacing:-.8px;font-weight:600;margin:8px 0 4px;line-height:1.22}
+.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--yellow)}.blue{color:var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(295px,1fr);gap:16px;margin-bottom:16px}
+.chart{margin-top:8px;position:relative;touch-action:pan-y}
+.chart svg{width:100%;height:220px}
+.chart text{font:11px 'Segoe UI',sans-serif;fill:var(--mute)}
+.tip{position:absolute;background:var(--alt);border:1px solid var(--line);padding:8px 12px;border-radius:9px;box-shadow:0 5px 20px #0002;pointer-events:none;top:15px;font-size:12px;z-index:1}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px}
+.signal{border:1px solid color-mix(in srgb,var(--yellow) 32%,var(--line));display:flex;flex-direction:column;gap:13px}
+.signal .value{font-size:29px;margin:0}
+.blocks{display:flex;gap:8px;align-items:end;min-height:77px}
+.block{flex:1;display:grid;gap:5px;text-align:center;font-size:12px;color:var(--mute)}
+.bar{background:var(--yellow);border-radius:4px 4px 1px 1px;height:38px;opacity:.85}
+.primary{border:0;background:#55e2c6;color:#09241f;font-weight:650;text-align:center}
+.primary:hover{background:#75f3d9}
+.tablehead{padding:17px 20px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+td,th{text-align:right;border-top:1px solid var(--line);padding:13px 15px}
+th{background:color-mix(in srgb,var(--alt) 50%,transparent);padding:10px 15px;cursor:pointer}
+td:first-child,th:first-child{text-align:left;padding-left:20px}
+td:last-child,th:last-child{padding-right:20px}
+tbody tr{cursor:pointer}
+td b{font-weight:600}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-right:11px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:.3px;background:color-mix(in srgb,currentColor 10%,transparent)}
+.track{display:inline-block;background:var(--line);width:80px;height:5px;border-radius:9px;margin-right:10px;vertical-align:middle}
+.track i{display:block;height:100%;background:currentColor;border-radius:9px}
+.foot{margin-top:22px;font-size:12px;color:var(--mute)}
+dialog{background:var(--panel);color:var(--text);padding:25px;border:1px solid var(--line);width:min(600px,96%);max-height:92vh;border-radius:17px;box-shadow:0 22px 95px #0006}
+dialog::backdrop{background:#040916bb}
+.sep{border-top:1px solid var(--line);margin:18px 0}
+.rows .between{padding:9px 0;border-bottom:1px solid var(--line)}
+.help{font-size:13px}
+.full{width:100%}
+.empty{padding:50px 20px;text-align:center}
+@media(max-width:1210px){aside{width:175px;padding:23px 10px}.brand{font-size:18px;gap:7px;margin-left:6px}main{margin-left:175px;padding:20px 17px}.filters .switch{margin-left:0}.kpis{gap:9px}.kpi{padding:14px}.pad{padding:16px}.railfoot{padding:0}.demo{font-size:9px}}
+@media(max-width:1030px){aside{position:static;width:auto;flex-direction:row;align-items:center;gap:10px;padding:12px;overflow:auto;border-bottom:1px solid var(--line)}.brand{margin:0 12px 0 0}main{margin:0}nav{flex-direction:row}nav button{padding:9px}.railfoot,aside>.caption{display:none}.grid{grid-template-columns:1.55fr 1fr}.track{display:none}}
+@media(max-width:780px){main{padding:16px 12px}.kpis{grid-template-columns:1fr 1fr}.grid{display:block}.grid .signal{margin-top:12px}.filters{margin:14px 0}.filters select{max-width:48%;flex:1 1 32%}.value{font-size:20px}.kpi{padding:12px}.chart svg{height:185px}h1{font-size:22px}.pad{padding:14px}.tablehead{padding:14px}.actions{gap:5px}.actions button,.actions select{padding:7px}.demo{font-size:9px}.brand{font-size:16px}.brand svg{width:22px}}
+@media(max-width:780px){
+ aside{padding:9px 14px;justify-content:space-between}
+ .brand{margin:0}.brand svg{height:23px}
+ nav{gap:2px;flex-shrink:0}
+ nav button{gap:0;justify-content:center;padding:9px;font-size:0}
+ #find{max-width:100%}
+ .tablewrap td,.tablewrap th{padding:10px}
+}
+@media(max-width:365px){aside{padding:8px}.brand{gap:5px;font-size:14px}nav button{padding:7px}.kpi .value{font-size:17px}}
+</style></head>
+<body>
+<aside><div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="var(--green)" stroke-width="4" stroke-linecap="round"><path d="M3 9H19M11 9L5 27M27 5L21 23M13 23H29"/></svg><span>Trade<b>Scope</b></span></div><div class="caption" id="workspace" style="margin:0 12px 12px"></div><nav id="nav"></nav><div class="railfoot" id="foot"></div></aside>
+<main id="app"></main><dialog id="dialog"></dialog>
+<script>
+const data=/*DATA*/;
+
+let en=false, light=false, tab=0, days=30, acc=0, ea='', symbol='', version='', preset='', group='', search='', page=0, sortKey='', reverse=true, scope='', chartMode=0;
+const $=s=>document.querySelector(s), t=(ru,eng)=>en?eng:ru;
+const demo='<span class="pill demo">DEMO / SYNTHETIC DATA</span>';
+const paths=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M5 5h15M5 12h15M5 19h15M2 5h.2M2 12h.2M2 19h.2','M2 12h5l4-9 4 18 3-9h4','M12 2l9 4v6q-1 7-9 10Q4 19 3 12V6zM8 12l3 3 5-6','M3 4h18v6H3zM3 14h18v6H3zM6 7h1M6 17h1'];
+function icon(i){return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[i]}"/></svg>`}
+const names=()=>[t('Обзор','Overview'),t('Операции','Trades'),t('Исполнение','Execution'),t('Риск позиций','Position risk'),t('Наблюдатели','Observers')];
+const flags=()=>({
+regular:t('Обычный вход','Regular entry'),spread:t('Расширение спреда','Spread spike'),mixed:t('Смена версии','Version change'),
+split:t('Частичное исполнение','Partial fill'),gap:t('Пропуск тиков','Missing ticks'),reconnect:t('Разрыв связи','Disconnected'),
+sl:t('SL при широком спреде','SL on wide spread'),grid:t('Выход корзины','Basket exit'),risk:t('Открытая позиция','Open position'),
+slippage:t('Проскальзывание','Slippage'),rollover:t('Ролловер','Rollover'),shift:t('Контроль задержки','Latency test'),
+version:t('Новая версия','New version'),cancel:t('Отмена','Cancellation'),conversion:t('Конвертация','Conversion'),
+migration:t('Повторная миграция','Repeat migration'),dst:t('Перевод часов','Clock change'),isolated:t('Единичный выброс','Single outlier'),
+tester:t('Сравнение с тестером','Backtest comparison'),ticks:t('Прибыльная SELL','Profitable SELL')});
+const groups=()=>[t('Скальпинг','Scalping'),t('Сетки','Grids'),t('Среднесрочные','Swing')];
+const cash=(x,sign=true)=>x==null?'—':(sign&&x>0?'+':'')+(x/100).toLocaleString(en?'en-US':'ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const signed=x=>`<b class="${x>=0?'up':'down'}">${cash(x)}</b>`;
+const num=(x,n=1)=>Number(x).toLocaleString(en?'en-US':'ru-RU',{maximumFractionDigits:n});
+const ms=x=>x==null?'—':(typeof x==='number'?num(x):x)+' '+t('мс','ms');
+function date(d){return new Date(Date.parse(data.end)+(d-119)*86400000).toLocaleDateString(en?'en-GB':'ru-RU',{day:'2-digit',month:'short',timeZone:'UTC'})}
+const time=r=>[Math.floor(r.minute/60),r.minute%60].map(x=>String(x).padStart(2,'0')).join(':');
+const sum=rows=>rows.reduce((s,r)=>s+r.profit,0);
+const sorted=xs=>xs.filter(x=>x!=null).sort((a,b)=>a-b);
+const pct=(xs,p)=>sorted(xs)[Math.ceil(xs.filter(x=>x!=null).length*p/100)-1];
+function median(xs){let a=sorted(xs),n=a.length;return n?(a[Math.ceil(n/2)-1]+a[Math.floor(n/2)])/2:null}
+const closed=r=>!r.opened&&r.flag!=='cancel';
+function selection(){
+ return data.rows.filter(r=>r.account===acc&&r.day>=120-days&&[ea,symbol,version,preset,group].every((v,i)=>v===''||String(r[['ea','symbol','version','preset','group'][i]])===v));
+}
+function pick(id,title,items,chosen){
+ return `<select id="${id}" aria-label="${title}" onchange="choose('${id}',this.value)">${items.map(([v,l])=>`<option value="${v}" ${v==chosen?'selected':''}>${l}</option>`).join('')}</select>`
+}
+function choose(key,value){
+ if(key==='account') {acc=+value; reset(false)}
+ if(key==='ea')ea=value;if(key==='symbol')symbol=value;if(key==='version')version=value;if(key==='preset')preset=value;if(key==='group')group=value;
+ page=0;scope='';search='';render()
+}
+function reset(draw=true){ea=symbol=version=preset=group=scope=search=sortKey='';page=0;days=30;if(draw)render()}
+function go(i,mode=''){tab=i;scope=mode;page=0;sortKey=search='';render();window.scrollTo(0,0)}
+function panel(title,body){return `<section class="card pad"><h2>${title}</h2><div class="sep"></div>${body}</section>`}
+function kpi(title,value,sub,cls=''){return `<div class="card kpi"><span class="muted">${title}</span><div class="value ${cls}">${value}</div><small>${sub}</small></div>`}
+function stat(label,value){return `<div class="between"><span class="muted">${label}</span><b>${value}</b></div>`}
+function render(){
+ document.documentElement.lang=en?'en':'ru';document.documentElement.classList.toggle('light',light);
+ $('#workspace').textContent=t('Мониторинг','Monitor');
+ $('#nav').innerHTML=names().map((n,i)=>`<button data-nav="${i}" class="${tab===i?'active':''}" onclick="go(${i})">${icon(i)}${n}</button>`).join('');
+ $('#foot').innerHTML=`<small><span class="dot up"></span>${t('Локальный снимок','Offline snapshot')}</small><div class="sep"></div><small>TradeScope Lab · 0.1<br>${t('Данные на','Data as of')} 18.12.2026</small>`;
+ document.querySelectorAll('nav button').forEach((el,i)=>{el.title=names()[i];el.setAttribute('aria-label',el.title)});
+ const a=selection(), c=a.filter(closed), net=sum(c), float=sum(a.filter(r=>r.opened)), w=c.filter(r=>r.profit>0).length;
+ const base=data.rows.filter(r=>r.account===acc);
+ const distinct=key=>Array.from(new Set(base.map(r=>r[key]))).sort();
+ const groupsTitle=t('Все группы','All groups'), title=data.report?t('Отчёт · Скальпинг','Scalping report'):names()[tab];
+ $('#app').innerHTML=`<header class="between"><div><div class="flex"><h1>${data.report&&tab!==0?names()[tab]:title}</h1>${demo}</div>
+ <small>${data.report?title+' · ':''}${date(120-days)} — ${date(119)} 2026 · USD · ${t('Время брокера','Broker time')}</small></div>
+ <div class="actions">${pick('account',t('Счёт','Account'),(data.report?[0]:[0,1]).map(i=>[i,'Lab '+(i?'B':'A')+'  ·  USD']),acc)}
+ <button id="theme" onclick="light=!light;render()" aria-label="${t('Тема','Theme')}">${light?'☾':'☼'}</button>
+ <button id="language" onclick="en=!en;render()">${en?'RU':'EN'}</button></div></header>
+ <div class="filters">${data.report?'':pick('group',groupsTitle,[['',groupsTitle],...distinct('group').map(i=>[String(i),groups()[i]])],group)}
+ ${pick('ea','EA',[['',t('Все советники','All advisors')],...distinct('ea').map(i=>[String(i),data.names[i]])],ea)}
+ ${pick('symbol',t('Символ','Symbol'),[['',t('Все символы','All symbols')],...distinct('symbol').map(x=>[x,x])],symbol)}
+ ${pick('version',t('Версия','Version'),[['',t('Версия','Version')],...distinct('version').map(i=>[i,'v'+i])],version)}
+ ${pick('preset','SET',[['','SET'],...distinct('preset').map(i=>[i,'SET '+(i===1?'A':'B')])],preset)}
+ <button id="reset" title="${t('Сбросить','Reset')}" onclick="reset()">↺</button>
+ <div class="switch">${[1,7,30,120].map(i=>`<button class="${days===i?'active':''}" onclick="days=${i};page=0;render()">${i===1?t('День','Day'):i+t(' д','d')}</button>`).join('')}</div></div>
+ ${a.length?`<div class="kpis">${kpi(t('Реализовано','Realized P&L'),cash(net),t('Закрытых операций','Closed trades')+' · '+c.length,net>=0?'up':'down')}
+ ${kpi(t('Открытый результат','Floating P&L'),cash(float),t('Открытых позиций','Open positions')+' · '+a.filter(r=>r.opened).length,float>=0?'':'down')}
+ ${kpi(t('Прибыльных сделок','Win rate'),c.length?num(100*w/c.length)+'%':'—',w+' / '+c.length+' '+t('закрытых','closed'))}
+ ${kpi(t('До первой сделки · P50','Time to first fill · P50'),ms(median(c.map(r=>r.ms))),t('Покрытие','Coverage')+' · '+c.filter(r=>r.ms!=null).length+' / '+c.length)}</div><div id="view"></div>`:
+ `<div class="card empty">${t('Для этих фильтров нет операций','No matching operations')}<p><button onclick="reset()">${t('Сбросить','Reset')}</button></p></div>`}
+ <div class="between foot"><span>TradeScope Lab · ${t('Синтетический снимок, без подключения к MT5','Synthetic snapshot, no MT5 connection')}</span>${demo}</div>`;
+ if(!a.length)return;
+ let v=$('#view');
+ if(tab===0){
+  v.innerHTML=`<div class="grid"><section class="card pad"><div class="between"><h2>${t('Динамика результата','Performance')} · USD</h2><div class="switch">${[t('Накопительно','Cumulative'),t('По дням','Daily')].map((x,i)=>`<button class="${i===chartMode?'active':''}" onclick="chartMode=${i};render()">${x}</button>`).join('')}</div></div><div id="curve" class="chart"></div>
+  <small><span class="dot up"></span>${t('Закрытые сделки, без пополнений','Closed trades, excluding funding')}</small></section>${signal(a)}</div><div id="table"></div>`;
+  curve(c)
+ }else if(tab===2){
+  v.innerHTML=`<div class="grid">${signal(a)}${panel(t('Что видно из истории','What history can show'),`<div class="rows">${stat(t('Регистрация → сделка','Registration → first fill'),t('Измерено на модели','Synthetic observations'))}${stat(t('Отправка → ответ','Send → response'),t('Нет данных','Unavailable'))}</div><p class="help" style="margin-top:14px">${t('Пауза до регистрации может остаться незаметной. Пинг не вычитается. Причина замедления неизвестна.','A delay before registration can be invisible. Ping is separate. The cause of a slowdown is unknown.')}</p>`)}</div><div id="table"></div>`
+ }else if(tab===3){
+  v.innerHTML=`<div class="grid">${panel('MAE · USD',`<p>${t('Максимальный наблюдаемый убыток от входа. Пропуски исключены из P95.','Maximum observed loss from entry. Gaps excluded from P95.')}</p><div class="value">${cash(pct(c.map(r=>r.mae),95),false)} <small>P95</small></div>`)}${risk(a)}</div><div id="table"></div>`
+ }else if(tab===4){
+  v.innerHTML=`<div class="grid">${panel(t('Покрытие наблюдений','Observation coverage'),`<div class="rows">${stat('A · MT5',a.length)}${stat('B · Investor',a.filter(r=>r.witnesses===2).length)}${stat(t('Операций после сверки','Distinct operations'),a.length)}</div>`)}${panel(t('Качество данных','Data quality'),`<p>${t('Пробелы по тикам и связи показаны отдельно. Один тикет у двух агентов не удваивает доход.','Missing ticks and lost connections are separate. Two observers never double the same ticket.')}</p>`)}</div><div id="table"></div>`
+ }else v.innerHTML='<div id="table"></div>';
+ drawTable()
+}
+
+function curve(c){
+ const el=$('#curve'), w=Math.max(270,el.clientWidth), h=el.clientHeight||220, left=59, right=w-13, bottom=h-29;
+ let vs=[],tot=0;
+ for(let d=120-days;d<120;d++){
+  const n=sum(c.filter(r=>r.day===d));tot+=n;vs.push(chartMode?n:tot)
+ }
+ const lo=Math.min(0,...vs),hi=Math.max(0,...vs)||1;
+ const x=i=>left+(right-left)*(i+.5)/days,y=v=>bottom-(v-lo)/(hi-lo)*(bottom-20);
+ const points=vs.map((v,i)=>x(i)+','+y(v)).join(' ');
+ let g='<defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--green)" stop-opacity=".26"/><stop offset="1" stop-color="var(--green)" stop-opacity=".012"/></linearGradient></defs>';
+ for(let i=0;i<5;i++){
+  const v=lo+(hi-lo)*i/4;
+  g+=`<path stroke="var(--line)" stroke-dasharray="3 4" d="M${left} ${y(v)}H${right}"/><text x="0" y="${y(v)+4}">${num(v/100,0)}</text>`
+ }
+ const n=Math.min(days,Math.max(2,Math.floor(w/106)));
+ for(let j=0;j<n;j++){
+  const i=Math.round(j*(days-1)/Math.max(n-1,1));
+  g+=`<text text-anchor="middle" x="${Math.min(w-32,x(i))}" y="${h-6}">${date(120-days+i)}</text>`
+ }
+ if(chartMode||days===1){
+  vs.forEach((v,i)=>{g+=`<path d="M${x(i)} ${y(0)}V${y(v)}" stroke="${v>=0?'var(--green)':'var(--red)'}" stroke-width="${Math.min(45,(right-left)/days*.7)}"/>`})
+ }else{
+  g+=`<polygon points="${x(0)},${bottom} ${points} ${x(days-1)},${bottom}" fill="url(#wash)"/><polyline points="${points}" stroke="var(--green)" stroke-width="2.6" stroke-linejoin="round" fill="none"/><circle cx="${x(days-1)}" cy="${y(vs.at(-1))}" r="4" fill="var(--green)"/>`
+ }
+ el.innerHTML=`<svg role="img" aria-label="USD" viewBox="0 0 ${w} ${h}">${g}<path id="cursor" stroke="var(--mute)" stroke-dasharray="3 3"/></svg><div class="tip" hidden></div>`;
+ const tip=el.querySelector('.tip');
+ el.onpointermove=e=>{
+  let i=Math.min(days-1,Math.max(0,Math.floor((e.clientX-el.getBoundingClientRect().left-left)/(right-left)*days)));
+  tip.hidden=false;tip.innerHTML=date(120-days+i)+'<br>'+signed(vs[i])+' USD';
+  tip.style.left=Math.max(0,Math.min(w-137,x(i)+5))+'px';$('#cursor').setAttribute('d',`M${x(i)} 14V${bottom}`)
+ };
+ el.onpointerleave=()=>{tip.hidden=true;$('#cursor').removeAttribute('d')}
+}
+function signal(a){
+ const sample=a.filter(r=>r.window>=0), ws=data.windows;
+ if(sample.length!==60)return panel(t('Исполнение','Execution'),`<p>${t('Контрольный ряд вне выборки. Для сравнения нужны 3 полных окна одного метода.','Control series outside selection. Three complete windows of one method are required.')}</p>`);
+ return `<section class="card pad signal"><div class="between"><span class="caption warn">${t('Замедление','Slowdown')} · P50</span><span class="pill">Breakout Pro</span></div>
+ <div class="between"><div class="value">${ws[0].p50} <span class="muted">→</span> <span class="warn">${ms(ws[2].p50)}</span></div><b class="warn">+${ms(ws[2].delta)}</b></div>
+ <div class="blocks">${ws.map((r,i)=>`<div class="block"><b>${ms(r.p50)}</b><div class="bar" style="height:${Math.max(3,r.p50/24)}px;background:var(--${i?'yellow':'green'})"></div>${i*20+1}–${(i+1)*20}</div>`).join('')}</div>
+ <small>${t('2 полных окна · Пинг 3,2 мс · ≥ 1 с у 0 из 40','2 full windows · Ping 3.2 ms · ≥ 1 s for 0 of 40')}</small>
+ <button class="primary" id="seeShift" style="margin-top:auto" onclick="go(2,'shift')">${t('Разобрать 60 ордеров','Inspect 60 orders')} &nbsp; →</button></section>`
+}
+function risk(a){
+ const ref=a.find(r=>r.flag==='ticks');
+ if(!ref)return panel(t('Путь позиции','Position path'),`<p>${t('Эталон SELL вне выбранной группы.','Reference SELL outside selection.')}</p>`);
+ return panel(t('Скрытый риск','Hidden risk'),`<p>${t('SELL закрыта в плюс. Между пиком и минимумом потеряно 350 USD.','The SELL closed positive but lost 350 USD from peak to trough.')}</p><br><button class="primary" id="seeRisk" onclick="detail('${ref.id}')">${t('Посмотреть тики','Inspect ticks')} &nbsp; →</button>`)
+}
+function drawTable(){
+ let a=selection(),overview=tab===0;
+ if(scope)a=a.filter(r=>r.flag===scope);
+ if(tab===4)a=a.filter(r=>['reconnect','gap','migration','dst'].includes(r.flag));
+ if(tab===2)a=a.filter(closed);
+ const label=flags();
+ let items=overview?Array.from(new Set(a.map(r=>r.ea))).map(e=>{
+   const rows=a.filter(r=>r.ea===e),c=rows.filter(closed),wins=c.filter(x=>x.profit>0);
+   return {ea:e,id:e,n:c.length,symbol:rows[0].symbol,profit:sum(c),win:c.length?wins.length/c.length:null,
+     ms:median(c.map(r=>r.ms)),mae:pct(c.map(r=>r.mae),95),missing:rows.some(r=>r.mae==null||r.ms==null)}
+ }):a.map(r=>({...r,stamp:r.day*1440+r.minute}));
+ const query=search.toLowerCase();
+ items=items.filter(r=>[data.names[r.ea],r.symbol,r.id,label[r.flag]||'',r.side?'SELL':'BUY'].join(' ').toLowerCase().includes(query));
+ const columns=overview?[['ea',t('Советник','Advisor')],['symbol',t('Символ','Symbol')],['n',t('Сделок','Trades')],['win','Win rate'],['mae','MAE P95 · $'],['ms',t('До сделки · P50','First fill · P50')],['profit',t('Итог · USD','Net · USD')]]:
+ [['id','ID'],['stamp',t('Время','Time')],['ea',t('Советник','Advisor')],['symbol',t('Символ','Symbol')],['flag',t('Сценарий','Scenario')],['mae','MAE · $'],['ms',t('До сделки','First fill')],['profit','P&L · USD']];
+ const key=sortKey||(overview?'profit':tab===3?'mae':'stamp');
+ const field=r=>key==='ea'?data.names[r.ea]:r[key];
+ items.sort((a,b)=>{let x=field(a),y=field(b);if(x==null||y==null)return (x==null)-(y==null);return (x<y?-1:x>y?1:0)*(reverse?-1:1)});
+ const count=items.length, pages=Math.max(1,Math.ceil(count/12));page=Math.min(pages-1,page);
+ const html=items.slice(12*page,12*page+12).map(r=>{
+  const name=data.names[r.ea],action=overview?`ea='${r.ea}';go(1)`:`detail('${r.id}')`;
+  const agent=`<span class="avatar ${['blue','up','warn'][r.ea%3]}">${name.split(' ').map(x=>x[0]).join('')}</span><b>${name}</b>${r.missing?' •':''}`;
+  return `<tr tabindex="0" onclick="${action}" onkeydown="if(event.key==='Enter')this.click()">${overview?
+   `<td>${agent}</td><td>${r.symbol}</td><td>${r.n}</td><td>${r.win==null?'—':`<span class="track up"><i style="width:${r.win*100}%"></i></span>${num(r.win*100)}%`}</td>`:
+   `<td><b class="blue">${r.id}</b></td><td>${date(r.day)} · ${time(r)}</td><td>${name}</td><td>${r.symbol} · ${r.side?'SELL':'BUY'}</td><td><span class="pill ${r.opened||r.mae==null?'warn':''}">${label[r.flag]}</span></td>`}
+   <td>${cash(r.mae,false)}</td><td class="${r.ms>=500?'warn':''}">${ms(r.ms)}</td><td>${signed(r.profit)} &nbsp; <span class="muted">›</span></td></tr>`
+ }).join('');
+ const outlier=selection().some(r=>r.flag==='isolated');
+ $('#table').innerHTML=`<section class="card"><div class="between tablehead"><div class="flex"><h2>${overview?t('Результаты советников','Advisor results'):names()[tab]}</h2><span class="pill">${count}</span>
+ ${scope?`<button class="active" onclick="go(${tab})">${label[scope]} ×</button>`:''}
+ ${tab===2&&outlier&&scope!=='isolated'?`<button onclick="go(2,'isolated')">${t('Выброс','Outlier')} ≥ 1 s</button>`:''}</div>
+ <input id="find" placeholder="${t('Поиск по таблице','Search table')}" aria-label="${t('Поиск','Search')}" oninput="search=this.value;page=0;drawTable();$('#find').focus()"></div>
+ <div class="tablewrap"><table><thead><tr>${columns.map(([k,n])=>`<th onclick="sortCol('${k}')">${n} ${key===k?(reverse?'↓':'↑'):''}</th>`).join('')}</tr></thead><tbody>${html}</tbody></table></div>
+ <div class="between tablehead"><small>${overview?t('Выберите советника для детализации · • неполные данные','Select an advisor for details · • incomplete data'):t('Выберите операцию для разбора','Select a row for details')}</small>
+ <div class="actions"><button ${page===0?'disabled':''} onclick="page--;drawTable()">←</button> ${page+1} / ${pages} <button ${page+1>=pages?'disabled':''} onclick="page++;drawTable()">→</button></div></div></section>`;
+ $('#find').value=search
+}
+function sortCol(k){reverse=sortKey===k?!reverse:true;sortKey=k;page=0;drawTable()}
+
+function detail(id){
+ const r=selection().find(x=>x.id===id);if(!r)return;
+ const info={
+  mixed:t('Открытие при v1 / A, закрытие в период v2 / B. Автор выхода неизвестен.','Entry under v1 / A, exit during v2 / B. Exit initiator unknown.'),
+  split:t('0,4 по 100,00 и 0,6 по 100,10. Полное исполнение за 80 мс, VWAP 100,06.','0.4 at 100.00 and 0.6 at 100.10. Full fill in 80 ms, VWAP 100.06.'),
+  gap:t('Промежуток истории не восстановлен. Полный MAE неизвестен.','History gap. Full MAE unavailable.'),
+  sl:t('Расширение спреда совпало со стопом. Причинная связь не подтверждена.','Spread expansion coincided with the stop. Cause unknown.'),
+  cancel:t('Запись отменена. Исключена из результата и количества закрытых сделок.','Reversed posting. Excluded from net and closed counts.'),
+  conversion:t('50 EUR × 1,10 USD/EUR. Синтетический курс зафиксирован.','50 EUR × 1.10 USD/EUR. Fixed synthetic rate.'),
+  dst:t('Пример перехода. Две отметки 02:30 при +03 и +02 разделены часом.','Example clock change. Two 02:30 stamps at +03 and +02 are one hour apart.'),
+  reconnect:t('Событие сохранил только A. Наблюдатель B потерял соединение.','Only A recorded this event. Observer B disconnected.'),
+  migration:t('Повторная миграция. После смены сессии сумма учтена один раз.','Repeat migration. The same posting counts once after session change.'),
+  grid:t('6 позиций закрыты в одну минуту. Учебная корзина.','6 positions closed in one minute. Demo basket.'),
+  tester:t('Учебное сравнение с тестером · +20,00 USD в тесте. Версия 1.5.','Sample backtest comparison · +20.00 USD in test. Version 1.5.'),
+  isolated:t('Один ордер достиг 1 секунды. Сам по себе выброс не подтверждает устойчивый сдвиг.','One order reached one second. A single outlier does not confirm a shift.'),
+  shift:t('Один голос на ордер. Сравнение с первым окном из 20. Подтверждение после двух полных окон с ростом P50 минимум на 500 мс.','One vote per order. First 20 are the baseline. Confirmation needs two full windows with P50 at least 500 ms higher.')
+ };
+ let extra='';
+ if(r.window>=0){
+  const w=data.windows[r.window];
+  extra=`<div class="rows">${stat(t('Окно','Window')+' '+(r.window+1), w.n+' / '+w.total)}
+  ${stat('P50 · P90 · P95 · P99', [w.p50,w.p90,w.p95,w.p99].join(' · ')+' ms')}
+  ${stat(t('Сдвиг P50','P50 change'),'+'+ms(w.delta))}</div>`
+ }
+ if(r.opened){
+  const historical=selection().filter(x=>x.ea===r.ea&&closed(x)&&x.day<r.day);
+  extra=stat(t('Исторический P95 MAE советника','Advisor historical P95 MAE'),cash(pct(historical.map(x=>x.mae),95),false)+' USD')
+ }
+ if(r.flag==='ticks'){
+  const values=data.tickPath;
+  extra=`<div class="sep"></div><h2>${t('Путь SELL · вход 100,00','SELL path · entry 100.00')}</h2>
+   <div class="rows">${stat(t('Падение от пика','Peak drawdown'),'350.00 USD')}</div>
+   <svg viewBox="0 0 480 125" width="100%" role="img" aria-label="P&L"><path stroke="var(--line)" d="M20 95H460"/>
+   <polyline stroke="var(--blue)" stroke-width="2.5" fill="none" points="${values.map((v,i)=>[20+i*110,95-v/375].join(',')).join(' ')}"/>
+   ${values.map((v,i)=>`<circle cx="${20+i*110}" cy="${95-v/375}" r="5" fill="${v>=0?'var(--green)':'var(--red)'}"/>`).join('')}</svg>
+   <div class="rows" id="ticks">${values.map((v,i)=>stat('T'+(i+1)+' · '+['00.001','05.000','07.250','07.250','10.000'][i]+' s · Ask '+(100-v/10000).toFixed(2),signed(v))).join('')}</div>`
+ }
+ $('#dialog').innerHTML=`<div class="between">${demo}<button id="close" onclick="$('#dialog').close()" aria-label="${t('Закрыть','Close')}">✕</button></div>
+ <div class="caption">${id} · ${date(r.day)} · ${time(r)}</div><h1>${data.names[r.ea]}</h1>
+ <div class="between"><b>${r.side?'SELL':'BUY'} · ${r.symbol} · v${r.version} / ${r.preset===1?'A':'B'}</b><h2>${signed(r.profit)} USD</h2></div>
+ <div class="sep"></div><h2>${flags()[r.flag]}</h2><p class="help">${info[r.flag]||''}</p>
+ <div class="rows">${stat('MAE · USD',cash(r.mae,false))}${stat(t('До первой сделки','Time to first fill'),ms(r.ms))}
+ ${stat(t('Пинг терминала A','Terminal A ping'),ms(num(r.ping/10)))}
+ ${stat(t('Спред · пункты','Spread · points'),num(r.spread/10))}
+ ${stat(t('Отклонение · пункты','Adverse slip · points'),num(r.slip/10))}
+ ${stat(t('Наблюдатели','Observers'), r.witnesses===2?'A + B':'A')}</div>${extra}`;
+ $('#dialog').showModal()
+}
+window.onresize=()=>{if($('#curve'))curve(selection().filter(closed))};
+render();
+</script></body></html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>TradeScope · LOAD-03</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf1ff;background:#0a111d;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1160px,94%);margin:24px auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:700;letter-spacing:-.7px}em{font-style:normal;color:#62e1c4}
+small,p,.dim{font-size:13px;color:#a6b8ce}small{font-size:12px}p,h2,h1{margin:0}
+h1{font-size:clamp(23px,3vw,34px);line-height:1.24;margin:32px 0 7px;letter-spacing:-.7px}
+h2{font-size:18px}button{background:#152233;border:1px solid #33465b;color:inherit;font:inherit;border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{color:#62e1c4;border-color:#579c96;background:#163132}
+button:hover{border-color:#c1d9e8}.tag{border-radius:18px;background:#1a293c;padding:5px 10px;font-size:12px;color:#adbfda}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 14px}
+article,section{background:#121d2c;border:1px solid #253448;border-radius:14px;padding:18px;min-width:0}
+section{margin-bottom:14px}.val{font-size:clamp(20px,2.1vw,30px);font-weight:620;letter-spacing:-.6px;margin:6px 0}
+#plot{width:100%;height:265px;margin-top:12px}svg text{font:12px "Segoe UI",sans-serif;fill:#9eb0ca}
+.picks{display:flex;gap:6px;flex-wrap:wrap}.picks button{font-size:13px}
+#cursor{min-height:26px;margin:6px 0;color:#d9e7fc;font-size:14px}input{width:100%;accent-color:#5ddfc6;margin:0}
+#lower{display:grid;grid-template-columns:1.7fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:13px}th,td{text-align:right;padding:8px 2px;border-bottom:1px solid #283749}th{font-size:12px;color:#a4b7cf;font-weight:500}th:first-child,td:first-child{text-align:left}
+#meta{margin-top:12px}#bars{margin-top:10px}.bar{display:grid;grid-template-columns:62px 1fr 40px;gap:8px;align-items:center;font-size:12px;padding:4px 0}.bar span{height:6px;border-radius:6px;background:#819df4}.bar b{text-align:right;font-weight:500}
+@media(max-width:850px){#lower{display:block}#cards{grid-template-columns:1fr 1fr}section,article{padding:12px}}
+@media(max-width:480px){main{margin:14px auto}#cards{gap:7px}table{font-size:12px}td{word-break:normal}th{font-size:10px}.tag{font-size:10px}p,small{font-size:12px}.val{font-size:20px}}
+</style></head>
+<body><main>
+<header><div class="logo">Trade<em>Scope</em> <small> &nbsp; / &nbsp; LOAD-03</small></div><div class="picks"><span class="tag">MT5 · DEMO</span><button id="lang">EN</button></div></header>
+<h1 id="title"></h1><p id="sub"></p>
+<div id="cards"></div>
+<section><div class="row"><h2 id="chartTitle"></h2><div class="picks"><button id="ram"></button><button id="private"></button></div></div>
+<div id="plot"></div>
+<input type="range" min="0" value="15" id="time"><div id="cursor"></div>
+<p id="note"></p></section>
+<div id="lower"><section><h2 id="tableTitle"></h2><table id="numbers"></table><p id="meta"></p></section>
+<section><div class="row"><h2 id="symbols"></h2><em id="total"></em></div><div id="bars"></div></section></div>
+<p id="foot"></p></main>
+<script>
+const d=/*DATA*/;
+const el=id=>document.getElementById(id);
+let en=false,priv=false;
+const tr=(a,b)=>en?b:a;
+const fmt=(n,digits=2)=>n.toLocaleString(en?'en-US':'ru-RU',{maximumFractionDigits:digits});
+const mib=()=>tr(' МиБ',' MiB');
+const ms=()=>tr(' мс',' ms');
+const seconds=()=>tr(' с',' s');
+const phase=s=>s<d.warm_at?tr('Ожидание','Idle'):s<d.replay?tr('Подготовка','Startup'):s>=d.removed?tr('Выгружены','Unloaded'):d.phases[Math.min(3,Math.floor((s-d.replay)/64))].interval+ms();
+const chart=()=>{
+ const w=el('plot').clientWidth,h=265,L=48,R=w-10,N=d.series.length,col=priv?2:1;
+ if(w<100)return;
+ const x=i=>L+(R-L)*i/N;
+ const data=d.series.map(r=>r[col]),lo=Math.floor(Math.min(...data)/25)*25-10,hi=Math.ceil(Math.max(...data)/25)*25+10;
+ const top=Math.max(1,Math.ceil(Math.max(...d.series.map(r=>r[0]))));
+ let g='';
+ const label=(x,y,t,align='start')=>`<text x="${x}" y="${y}" text-anchor="${align}">${t}</text>`;
+ const vertical=t=>`<line x1="${x(t)}" y1="22" x2="${x(t)}" y2="235" stroke="#30455b" stroke-dasharray="3 4"/>`;
+ g+=`<rect x="${x(d.warm_at)}" y="22" width="${x(d.replay)-x(d.warm_at)}" height="213" fill="#ffb360" opacity=".12"/>`;
+ for(let t of [d.warm_at,d.replay,d.replay+64,d.replay+128,d.replay+192,d.removed])g+=vertical(t);
+ for(let i=0;i<4;i++)g+=label(x(d.replay+i*64+32),14,d.phases[i].interval+(w>600?ms():''),'middle');
+ if(w>650)g+=label(x((d.removed+N)/2),14,tr('Выгружены','Unloaded'),'middle');
+ function series(k,y,min,max,color,unit){
+  const py=v=>y-(v-min)/(max-min)*80;
+  g+=label(0,y-90,unit)+label(0,y-75,max)+label(0,y+3,min);
+  for(let a of [y-80,y-40,y])g+=`<path d="M${L} ${a} H${R}" stroke="#2b3c53"/>`;
+  const line=d.series.map((r,i)=>[x(i+.5),py(r[k])].join(',')).join(' ');
+  g+=`<polyline points="${line}" stroke="${color}" stroke-width="2" fill="none" stroke-linejoin="round"/>`;
+ }
+ series(0,115,0,top,'#62e1c4','CPU %');series(col,235,lo,hi,'#90aaff',mib());
+ for(let i=0;i<=N;i+=w<600?120:60)g+=label(x(i),257,i+seconds(),'middle');
+ g+='<line id="rule" y1="21" y2="236" stroke="#eaf1ff" stroke-width="1"/>';
+ el('plot').innerHTML=`<svg width="${w}" height="${h}" role="img" aria-label="${el('chartTitle').innerText}">${g}</svg>`;
+ const point=()=>{
+  const i=+el('time').value,v=d.series[i];
+  for(const a of ['x1','x2'])el('rule').setAttribute(a,x(i+.5));
+  el('cursor').innerText=i+seconds()+' · '+phase(i)+' · CPU '+fmt(v[0],3)+'% · '+fmt(v[col],1)+mib();
+ };
+ el('time').oninput=point;
+ el('plot').onclick=e=>{el('time').value=Math.floor((e.clientX-el('plot').getBoundingClientRect().left-L)/(R-L)*N);point()};
+ point();
+};
+function render(){
+ document.documentElement.lang=en?'en':'ru';el('lang').innerText=en?'RU':'EN';
+ el('title').innerText=tr('Нагрузка десяти сборщиков','Ten collectors under load');
+ el('sub').innerText=tr('20 декабря 2026 · Десять валютных пар · Архив MT5, скорость 5×','20 December 2026 · Ten currency pairs · MT5 historical replay, 5×');
+ el('ram').innerText=tr('Рабочий набор','Working set');el('private').innerText=tr('Приватная память','Private bytes');
+ el('ram').setAttribute('aria-pressed',String(!priv));el('private').setAttribute('aria-pressed',String(priv));
+ const key=priv?'private_mib':'ram_mib',a=d.combined[250],b=d.combined[1000];
+ const card=(n,v,s)=>`<article><p>${n}</p><div class="val">${v}</div><small>${s}</small></article>`;
+ el('cards').innerHTML=card('CPU · 250'+ms(),'<em>'+fmt(a.cpu_pct,3)+'%</em>',tr('Два прохода','Two runs'))+
+ card('CPU · 1 000'+ms(),'<em>'+fmt(b.cpu_pct,3)+'%</em>',tr('Два прохода','Two runs'))+
+ card(tr('Память при сборе','Memory while active'),fmt((a[key]+b[key])/2,1)+mib(),tr('Весь терминал','Entire terminal'))+
+ card(tr('После выгрузки','After unloading'),fmt(d.post[key],1)+mib(),tr('Те же графики','Same charts'));
+ el('time').max=d.series.length-1;el('time').setAttribute('aria-label',tr('Секунда замера','Sample second'));
+ el('chartTitle').innerText=tr('CPU и память MT5','MT5 CPU and memory');
+ el('note').innerText=tr('На графике средние за секунду. Подсветка обозначает прогрев и подготовку. Выберите точку мышью или ползунком.','One-second averages. Shading indicates warm-up and preparation. Click the plot or use the slider.');
+ el('tableTitle').innerText=tr('Сравнение режимов','Phase comparison');
+ const names=tr(['Без советников','До прогрева','Прогрев','Проход 1','Проход 2','Проход 3','Проход 4','После выгрузки'],['No advisors','Before warm-up','Warm-up','Pass 1','Pass 2','Pass 3','Pass 4','After unloading']);
+ el('numbers').innerHTML='<thead><tr>'+[tr('Режим','Phase'),'CPU %',tr('Ср.','Avg')+mib(),tr('Пик','Peak')+mib()].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
+ [d.pre,d.loaded,d.warm,...d.phases,d.post].map((r,i)=>`<tr><td>${names[i]}${r.interval?' · '+r.interval+ms():''}</td><td>${fmt(r.cpu_pct,3)}</td><td>${fmt(r[key],1)}</td><td>${fmt(r[priv?'private_peak_mib':'ram_peak_mib'],1)}</td></tr>`).join('')+'</tbody>';
+ el('meta').innerText=tr('Первая строка измерена в отдельном запуске. Все остальные строки относятся к одному процессу. Пики памяти взяты по отсчётам примерно каждые 0,25 с.','The first row is a separate launch. All other rows cover one process. Memory peaks are sampled about every 0.25 s.');
+ el('symbols').innerText=tr('Тики за пять минут','Ticks in five minutes');el('total').innerText=fmt(d.total_ticks);
+ const max=Math.max(...Object.values(d.ticks));
+ el('bars').innerHTML=Object.entries(d.ticks).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="bar">${s}<span style="width:${n/max*100}%"></span><b>${n}</b></div>`).join('');
+ el('foot').innerText=tr('CPU нормирован на ','CPU normalized across ')+d.pre.cores+tr(' логических процессоров. Без отправки данных и торговых операций.',' logical processors. No data uploads or trading activity.');
+ chart();
+}
+el('lang').onclick=()=>{en=!en;render()};el('ram').onclick=()=>{priv=false;render()};el('private').onclick=()=>{priv=true;render()};
+el('time').value=23;new ResizeObserver(chart).observe(el('plot'));render();
+</script></body></html>

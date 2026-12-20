@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TradeScope · WARM-06</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf1ff;background:#0a111d;font:14px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1230px,94%);margin:24px auto}header,.row,.options{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:700;letter-spacing:-.7px}em{font-style:normal;color:#62e1c4}
+small,p,.dim{font-size:13px;color:#a6b8ce}small{font-size:12px}p,h2,h1{margin:0}
+h1{font-size:clamp(23px,3vw,34px);line-height:1.24;margin:29px 0 7px;letter-spacing:-.7px}
+h2{font-size:18px}button{background:#152233;border:1px solid #33465b;color:inherit;font:inherit;border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{color:#62e1c4;border-color:#579c96;background:#163132}
+button:hover{border-color:#c1d9e8}.tag{border-radius:18px;background:#1a293c;padding:5px 10px;font-size:12px;color:#adbfda}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 18px}
+article,section{background:#121d2c;border:1px solid #253448;border-radius:14px;padding:19px;min-width:0}
+section{margin:16px 0}.options{justify-content:flex-start;gap:8px}.big{font-size:27px;font-weight:600;letter-spacing:-.6px;color:var(--tone)}
+#timeControls{display:grid;grid-template-columns:44px 1fr 67px;align-items:center;gap:14px;margin:16px 0 8px}
+input{width:100%;margin:0;accent-color:#62e1c4;cursor:pointer}#stamp{text-align:right;font-size:19px;font-weight:600}
+#desc{margin-top:12px}#legend{margin-top:7px}.accent{color:var(--tone)}
+.lane{display:grid;grid-template-columns:65px 76px 1fr 90px;gap:7px;min-height:37px;align-items:center;border-bottom:1px solid #202f44}
+.lane:last-child{border-bottom:0}.lane i{position:relative;height:100%;background:repeating-linear-gradient(90deg,#26394e 0 1px, transparent 1px 25%)}
+.lane i:after{content:'';position:absolute;left:var(--t);background:#fff;top:0;width:1px;height:100%;opacity:.8}
+.lane u{position:absolute;height:10px;top:calc(50% - 5px);background:var(--tone);border-radius:3px;min-width:3px}
+.lane span:last-child{text-align:right;font-size:12px}.failed{color:#ffb26b}.lane u.miss{background:#ffb26b}
+.lane i strong{position:absolute;height:4px;width:4px;top:3px;background:#d7eaff;transform:rotate(45deg)}
+.scale{display:flex;justify-content:space-between;margin:9px 95px 5px 154px;color:#91a5bd;font-size:11px}
+.stats{border-top:1px solid #2e4056;padding-top:12px;display:grid;gap:9px;grid-template-columns:1fr 1fr 1fr;margin-top:12px}.stats b{display:block;font-size:16px}
+.summary{margin-top:10px;color:#c3cee1;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}th,td{text-align:right;padding:8px 3px;border-bottom:1px solid #283749}th{font-size:12px;color:#a4b7cf;font-weight:500}th:first-child,td:first-child{text-align:left}
+@media(max-width:1000px){#cards{grid-template-columns:1fr}.lane{min-height:31px}}
+@media(max-width:540px){section,article{padding:12px}.lane{grid-template-columns:53px 53px 1fr 68px;gap:4px;font-size:12px}.lane small,.lane span:last-child{font-size:10px}.scale{margin-left:112px;margin-right:71px}.options button{padding:7px;font-size:12px}h2{font-size:16px}.big{font-size:21px}table{font-size:11px}th{font-size:10px}#timeControls{gap:7px}.stats small{font-size:11px}.stats b{font-size:13px}}
+</style></head>
+<body><main>
+<header><div class="logo">Trade<em>Scope</em> <small> &nbsp; / &nbsp; WARM-06</small></div><div class="options"><span class="tag">MT5 · DEMO</span><button id="lang">EN</button></div></header>
+<h1 id="title"></h1><p id="subtitle"></p>
+<section><div class="options" id="cases"></div><div id="desc"></div>
+<div id="timeControls"><button id="play">▶</button><input id="time" type="range" min="0" max="12000" value="2000" step="10"><span id="stamp"></span></div>
+<p id="legend"></p></section>
+<div id="cards"></div>
+<section><h2 id="overview"></h2><table id="summary"></table><p id="note" class="summary"></p></section>
+<p id="foot"></p></main>
+<script>
+const data=/*DATA*/;
+let en=false,block=1,timer=null;
+const el=id=>document.getElementById(id);
+const tr=(a,b)=>en?b:a;
+const fmt=(n,d=2)=>n.toLocaleString(en?'en-US':'ru-RU',{maximumFractionDigits:d});
+const sec=n=>n==null?'—':fmt(n/1000,3)+tr(' с',' s');
+const trial=(b,m)=>data.trials.find(t=>t.mode===m&&t.block===b);
+const name=b=>{
+ const t=trial(b,'D');
+ if(t.case==='absent')return t.target+tr(' недоступен',' offline');
+ if(t.case==='busy')return tr('Вызов 4 с','4 s stall');
+ if(t.case==='temporary')return tr('Отказ 5 с','5 s outage');
+ return tr('Штатный ','Normal ')+(b===2?1:2);
+};
+const pct=t=>Math.min(t,12000)/120+'%';
+function lane(l,t){
+ const ok=l.ready!=null&&l.ready<=t;
+ const live=l.grants.some(([a,b])=>a<=t&&t<b);
+ const seen=l.grants.some(([a])=>a<=t);
+ const status=ok?sec(l.ready):live?tr('Прогрев','Warming'):seen?
+ (t===12000?tr('Нет данных','No data'):tr('Повтор','Retry')):
+ (t===12000?tr('Не запущен','Not started'):tr('Ожидание','Waiting'));
+ const bars=l.grants.map(([a,b],idx)=>`<u class="${l.ready==null||idx<l.grants.length-1?'miss':''}" style="left:${pct(a)};width:${pct(b-a)}" title="${sec(a)} → ${sec(b)}"></u>`).join('');
+ const tier=tr(['Позиция','Ордер','Советник','Прочие'],['Position','Order','Advisor','Other'])[l.level];
+ const tick=l.first_tick==null?'':`<strong style="left:${pct(l.first_tick)}"></strong>`;
+ return `<div class="lane" title="${l.name} · ${tr('Готов','Ready')} ${sec(l.ready)} · ${tr('Первые данные','First data')} ${sec(l.first_tick)}"><b>${l.name}</b><small>${tier}</small><i>${bars}${tick}</i><span class="${ok?'accent':seen?'failed':'dim'}">${status}</span></div>`;
+}
+function draw(){
+ const t=+el('time').value;
+ el('stamp').innerText=sec(t);
+ const which=trial(block,'D');
+ const msg=which.case==='absent'?tr(' не получал доступ к истории все 12 с.',' had no history access for 12 s.'):
+ which.case==='temporary'?tr(' не получал доступ к истории первые 5 с.',' could not access history in the first 5 s.'):
+ which.case==='busy'?tr(' занял одно место на 4 с перед чтением.',' held one slot for 4 s before reading.'):null;
+ el('desc').innerText=msg?which.target+msg:tr('История доступна всем инструментам.','History is available for all symbols.');
+ el('cards').innerHTML=['C','D'].map(m=>{
+  const r=trial(block,m),count=r.lanes.filter(l=>l.ready!=null&&l.ready<=t).length;
+  return `<article style="--tone:${m==='C'?'#95afff':'#62e1c4'};--t:${pct(t)}">
+  <div class="row"><h2><span class="accent">${m}</span> · ${m==='C'?tr('Строгие пары','Fixed pairs'):tr('Динамическая очередь','Dynamic queue')}</h2><span class="big">${count} / 10</span></div>
+  <div class="scale"><span>0</span><span>3</span><span>6</span><span>9</span><span>12</span></div>
+  ${r.lanes.map(l=>lane(l,t)).join('')}
+  <div class="stats"><div><small>${tr('Все 10 готовы','All 10 ready')}</small><b>${sec(r.full)}</b></div><div><small>${tr('Все 10 с тиками','All 10 with ticks')}</small><b>${sec(r.first_data)}</b></div><div><small>${tr('Интервал макс.','Max read gap')}</small><b>${sec(r.max_gap)}</b></div></div>
+  <p class="summary">${tr('За первые 8 с · пик CPU за ≈1 с','First 8 s · peak CPU over ≈1 s')} ${fmt(r.peak)}% · RAM ${fmt(r.ram,1)}${tr(' МиБ',' MiB')}</p></article>`
+ }).join('');
+}
+function pause(){clearInterval(timer);timer=null;el('play').innerText='▶'}
+function render(){
+ document.documentElement.lang=en?'en':'ru';el('lang').innerText=en?'RU':'EN';
+ el('title').innerText=tr('Очередь прогрева · два места','Warm-up queue · two slots');
+ el('subtitle').innerText=tr('20 декабря 2026 · 12 запусков MT5 · 10 инструментов · Приоритеты заданы для опыта','20 December 2026 · 12 MT5 launches · 10 symbols · Synthetic priorities');
+ el('cases').innerHTML=[1,6,3,4,2,5].map(b=>`<button aria-pressed="${block===b}" onclick="pause();block=${b};render()">${name(b)}</button>`).join('');
+ el('time').setAttribute('aria-label',tr('Момент измерения','Elapsed time'));
+ el('play').setAttribute('aria-label',tr('Воспроизведение и пауза','Play or pause'));
+ el('legend').innerText=tr('Линия и счётчик следуют за ползунком. Полосы показывают занятые места, оранжевые отметки — отказы, ромб — первую порцию тиков. Нижние показатели относятся ко всему прогону.','The line and counter follow the slider. Bars show slot usage. Orange marks are failed attempts, diamonds show first ticks. Metrics below cover the run.');
+ el('overview').innerText=tr('Готовность остальных инструментов','Readiness of unaffected symbols');
+ el('summary').innerHTML='<thead><tr>'+[tr('Сценарий','Case'),tr('Цель','Target'),'C','D',tr('Итог C / D','Final C / D')].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
+ [1,6,3,4,2,5].map(b=>{
+  const c=trial(b,'C'),d=trial(b,'D'),key=c.case==='normal'?'full':'healthy';
+  return `<tr><td>${name(b)}</td><td>${key==='full'?10:9}</td><td>${sec(c[key])}</td><td>${sec(d[key])}</td><td>${c.count} / ${d.count}</td></tr>`
+ }).join('')+'</tbody>';
+ el('note').innerText=tr('Цель при сбое — готовность девяти незатронутых символов. Прочерк означает, что цель не достигнута за 12 секунд. Итог показывает количество готовых из десяти.','During a fault the target is readiness of the nine unaffected symbols. A dash means the target was missed at 12 seconds. Final counts are out of ten.');
+ el('foot').innerText=tr('Сверено потоков с архивом MT5 · ','Verified against MT5 history · ')+data.streams+tr('. Чтение с ускорением 20×. Сбои заданы в измерителе. Сделки не совершались.',' streams. Playback at 20×. Faults injected in the probe. No trades.');
+ draw();
+}
+el('lang').onclick=()=>{en=!en;render()};
+el('time').oninput=()=>{pause();draw()};
+el('play').onclick=()=>{if(timer){pause();return}if(+el('time').value>=12000)el('time').value=0;
+ el('play').innerText='Ⅱ';const base=performance.now()-Number(el('time').value);
+ timer=setInterval(()=>{el('time').value=performance.now()-base;draw();if(+el('time').value>=12000)pause()},50)};
+render();
+</script></body></html>

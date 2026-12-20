@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeScope · Observer Lab</title>
+<style>
+*{box-sizing:border-box}body{--paper:#0e161f;--panel:#17222e;--ink:#eef5fc;--soft:#aabed0;--stroke:#304153;--mint:#58d4be;--gold:#ffbf69;--blue:#8ebeff;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+body.light{--paper:#edf2f7;--panel:white;--ink:#162c41;--soft:#465e78;--stroke:#cbd8e4;--mint:#087861;--blue:#245fa9;--gold:#9c4c07;color-scheme:light}
+main{width:min(1060px,94%);margin:26px auto}header,nav,.row{display:flex;align-items:center;gap:10px;justify-content:space-between}b.brand{font-size:21px;letter-spacing:-.7px}b.brand span,.good{color:var(--mint)}small,.soft{color:var(--soft)}button{border:1px solid var(--stroke);border-radius:8px;color:inherit;background:var(--panel);padding:10px 14px;cursor:pointer;font:inherit}button:hover,button:focus-visible,button[aria-current=true]{border-color:var(--mint);color:var(--mint)}button:disabled{opacity:.42;cursor:default}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.8px;line-height:1.15;margin:28px 0 8px}h2{font-size:17px;margin:0 0 14px}p{margin:8px 0}nav{display:grid;grid-template-columns:repeat(6,1fr);margin:22px 0 16px}nav button{font-size:14px;text-align:left;padding:12px}nav b{display:block;font-weight:500;opacity:.8;margin-bottom:5px}
+article{border:1px solid var(--stroke);border-radius:15px;background:var(--panel);padding:20px;min-width:0}section{display:grid;grid-template-columns:1.05fr 1fr;gap:16px}article.intro{margin-bottom:16px;border-left:4px solid var(--mint);display:flex;align-items:center;gap:18px}article.intro div{flex:1}
+.big{font-weight:650;font-size:33px;letter-spacing:-.8px;margin:4px 0 14px}table{width:100%;border-collapse:collapse;font-size:14px}td{border-top:1px solid var(--stroke);padding:7px 0}td:last-child{text-align:right;font-weight:600;white-space:nowrap}td:first-child{padding-right:7px}.warn{color:var(--gold)}
+.track{position:relative;height:22px;margin-top:8px;border-radius:4px;overflow:hidden;background:var(--stroke)}.block{position:absolute;height:100%;background:var(--mint)}.block.missing{background:repeating-linear-gradient(130deg,var(--gold) 0 3px,var(--panel) 3px 7px)}
+.scale{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;margin:3px 0 16px}.small{font-size:14px}.line{height:1px;background:var(--stroke);margin:19px 0}footer{margin:18px 0;color:var(--soft);font-size:14px}
+@media(max-width:750px){section{grid-template-columns:1fr}nav{grid-template-columns:repeat(3,1fr);gap:6px}nav button{padding:9px;font-size:13px}article.intro{flex-wrap:wrap;gap:8px}article.intro div{flex:1 0 100%;order:-1}article{padding:15px}main{margin-top:14px}button{padding:8px 10px}}
+
+select{color:inherit;background:var(--panel);padding:11px 12px;font:inherit;border:1px solid var(--stroke);border-radius:8px;max-width:100%}
+.bar{height:15px;margin:12px 0;border-radius:4px;overflow:hidden;background:var(--gold)}
+.bar div{background:var(--mint);height:100%}.row{flex-wrap:wrap}.label{letter-spacing:.08em;font-size:12px;color:var(--soft);font-weight:bold;text-transform:uppercase}
+#control{margin:18px 0}article h2{margin-bottom:6px}#model{margin-top:16px}.sim{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.sim>div{background:var(--paper);padding:12px;border-radius:9px}.sim b{display:block;font-size:23px}
+@media(max-width:750px){.sim{grid-template-columns:1fr}#control select{width:100%;font-size:14px}}
+</style>
+<main><header><b class="brand">Trade<span>Scope</span> <small>/ Observer Lab</small></b><div><button id="theme">◐</button> <button id="lang">EN</button></div></header>
+<h1 id="title"></h1><p id="subtitle" class="soft"></p>
+<div id="control" class="row"><select id="case"></select><small id="pairs"></small></div>
+<section><article id="combined"></article><article id="split"></article></section>
+<p id="info" class="soft small"></p>
+<article id="model"></article><footer id="note"></footer></main>
+<script>
+const data=/*DATA*/;
+let en=false;
+const tr=(a,b)=>en?b:a, el=k=>document.getElementById(k);
+const f=v=>v.toLocaleString(en?'en-US':'ru-RU',{maximumFractionDigits:2});
+const span=(pair,unit,scale=1)=>!pair?'—':(pair[0]===pair[1]?f(pair[0]/scale):f(pair[0]/scale)+'–'+f(pair[1]/scale))+' '+unit;
+function display(){
+ const s=data.stages[el('case').selectedIndex],ms=tr('мс','ms'),us=tr('мкс','µs');
+ el('pairs').textContent=tr('Сопоставимых прогонов · ','Matched runs · ')+s.trials+' × '+f(s.n);
+ for(const id of ['combined','split']){
+  const r=s[id],ok=r.received===r.attempts;
+  const rows=[
+    [tr('Отказы при отправке','Rejected on send'),f(r.rejected)],
+    [tr('Приняты в очередь, не замечены','Queued but not observed'),f(r.unobserved)],
+    [tr('Ожидание ≥ 1 с','Wait ≥ 1 s'),f(r.at_least_1000)],
+    [tr('До входа · максимум','Time to entry · max'),span(r.entry_max_ms,ms)],
+    [tr('Запись в память · P99','In-memory capture · P99'),span(r.copy_p99_us,us)],
+    [tr('Фоновая операция','Background work'),span(r.io_us,ms,1000)],
+    [tr('До тревоги от начала работы','Alarm after work started'),span(r.alarm_ms,ms)],
+    [tr('До последней регистрации после отправки','Last receipt after final send'),span(r.drain_ms,ms)]
+  ];
+  el(id).innerHTML='<h2>'+(id==='combined'?tr('Общий обработчик','Combined observer'):tr('Раздельные сборщики','Split observers'))+'</h2><small>'+tr('Зарегистрировано из отправленных','Observed / attempted')+'</small><div class="big '+(ok?'good':'warn')+'">'+f(r.received)+' / '+f(r.attempts)+'</div><div class="bar"><div style="width:'+100*r.received/r.attempts+'%"></div></div><table>'+rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('')+'</table>';
+ }
+ el('info').textContent=tr('В таблице приведены суммы событий и диапазоны измерений по прогонам. Ноль мс возможен при шаге часов около 10–16 мс. Прочерк означает отсутствие измерения.','Counts are pooled. Ranges show per-run measurements. Zero ms can reflect clock granularity of about 10–16 ms. A dash means no measurement.');
+}
+function render(){
+ document.documentElement.lang=en?'en':'ru';el('lang').textContent=tr('EN','RU');
+ el('theme').ariaLabel=tr('Сменить тему','Switch theme');
+ el('case').ariaLabel=tr('Нагрузка','Workload');
+ el('title').textContent=tr('Сколько событий дошло до наблюдателя','How many events reached the observer');
+ el('subtitle').textContent='MT5 '+data.build+tr(' · демостенд · 10 графиков · пользовательские события · независимый сигнал состояния',' · demo · 10 charts · custom events · independent heartbeat');
+ const sel=el('case'),i=sel.selectedIndex;
+ const names=tr(['Без задержки','Без задержки','Без задержки','Чтение архива','HTTP · пауза 1,8 с','HTTP · пауза 1,8 с','HTTP · пауза 1,8 с','Пауза 1,8 с и история','Пауза 1,8 с и история · залп'],['No stall','No stall','No stall','Archive read','HTTP · 1.8 s delay','HTTP · 1.8 s delay','HTTP · 1.8 s delay','1.8 s pause and history','1.8 s pause and history · burst']);
+ sel.innerHTML=data.stages.map((s,k)=>'<option>'+names[k]+' · '+f(s.n)+'</option>').join('');
+ sel.selectedIndex=i<0?6:i;
+ el('model').innerHTML='<div class="label">'+tr('Отдельная модель · синтетика','Separate model · synthetic')+'</div><h2>'+tr('Куда перемещается риск при разделении','Where loss can move after isolation')+'</h2><p class="soft small">'+tr('1 100 уведомлений, пауза 1,8 с, очередь до обработчика на 1 024. Цифры ниже получены в модели Python.','1,100 notifications, 1.8 s pause and 1,024 pre-entry slots. Figures below are from a Python model.')+'</p><div class="sim">'+data.model.map((m,k)=>'<div>'+tr(['Совмещённый','Раздельный · буфер 1 024','Раздельный · буфер 2 048'],['Combined','Split · 1,024 buffer','Split · 2,048 buffer'])[k]+'<b class="'+(m.missing?'warn':'good')+'">'+f(m.delivered)+' / '+f(m.offered)+'</b><small>'+tr('Потери до / после входа','Lost before / after entry')+' · '+(m.offered-m.entered)+' / '+(m.entered-m.delivered)+'</small></div>').join('')+'</div>';
+ el('note').textContent=tr('Верхняя часть показывает измерения EventChartCustom. Торговая очередь OnTradeTransaction требует отдельной проверки. На брокера нагрузку не подавали.','The measurements above use EventChartCustom. OnTradeTransaction needs separate validation. No broker load was generated.');
+ display();
+}
+el('lang').onclick=()=>{en=!en;render()};el('theme').onclick=()=>document.body.classList.toggle('light');
+el('case').onchange=display;render();
+</script></html>

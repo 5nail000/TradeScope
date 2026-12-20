@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeScope · Coverage Lab</title>
+<style>
+*{box-sizing:border-box}body{--paper:#0e161f;--panel:#17222e;--ink:#eef5fc;--soft:#aabed0;--stroke:#304153;--mint:#58d4be;--gold:#ffbf69;--blue:#8ebeff;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+body.light{--paper:#edf2f7;--panel:white;--ink:#162c41;--soft:#465e78;--stroke:#cbd8e4;--mint:#087861;--blue:#245fa9;--gold:#9c4c07;color-scheme:light}
+main{width:min(1060px,94%);margin:26px auto}header,nav,.row{display:flex;align-items:center;gap:10px;justify-content:space-between}b.brand{font-size:21px;letter-spacing:-.7px}b.brand span,.good{color:var(--mint)}small,.soft{color:var(--soft)}button{border:1px solid var(--stroke);border-radius:8px;color:inherit;background:var(--panel);padding:10px 14px;cursor:pointer;font:inherit}button:hover,button:focus-visible,button[aria-current=true]{border-color:var(--mint);color:var(--mint)}button:disabled{opacity:.42;cursor:default}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.8px;line-height:1.15;margin:28px 0 8px}h2{font-size:17px;margin:0 0 14px}p{margin:8px 0}nav{display:grid;grid-template-columns:repeat(6,1fr);margin:22px 0 16px}nav button{font-size:14px;text-align:left;padding:12px}nav b{display:block;font-weight:500;opacity:.8;margin-bottom:5px}
+article{border:1px solid var(--stroke);border-radius:15px;background:var(--panel);padding:20px;min-width:0}section{display:grid;grid-template-columns:1.05fr 1fr;gap:16px}article.intro{margin-bottom:16px;border-left:4px solid var(--mint);display:flex;align-items:center;gap:18px}article.intro div{flex:1}
+.big{font-weight:650;font-size:33px;letter-spacing:-.8px;margin:4px 0 14px}table{width:100%;border-collapse:collapse;font-size:14px}td{border-top:1px solid var(--stroke);padding:7px 0}td:last-child{text-align:right;font-weight:600;white-space:nowrap}td:first-child{padding-right:7px}.warn{color:var(--gold)}
+.track{position:relative;height:22px;margin-top:8px;border-radius:4px;overflow:hidden;background:var(--stroke)}.block{position:absolute;height:100%;background:var(--mint)}.block.missing{background:repeating-linear-gradient(130deg,var(--gold) 0 3px,var(--panel) 3px 7px)}
+.scale{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;margin:3px 0 16px}.small{font-size:14px}.line{height:1px;background:var(--stroke);margin:19px 0}footer{margin:18px 0;color:var(--soft);font-size:14px}
+@media(max-width:750px){section{grid-template-columns:1fr}nav{grid-template-columns:repeat(3,1fr);gap:6px}nav button{padding:9px;font-size:13px}article.intro{flex-wrap:wrap;gap:8px}article.intro div{flex:1 0 100%;order:-1}article{padding:15px}main{margin-top:14px}button{padding:8px 10px}}
+</style>
+<main>
+<header><b class="brand">Trade<span>Scope</span> <small> / Lab</small></b><div><button id="theme">◐</button> <button id="lang">EN</button></div></header>
+<h1 id="title"></h1><p id="subtitle" class="soft"></p>
+<nav id="tabs"></nav>
+<article class="intro"><button id="back">←</button><div id="story" aria-live="polite"></div><button id="next">→</button></article>
+<section><article id="quotes"></article><article id="money"></article></section>
+<footer id="note"></footer>
+</main>
+<script>
+const data=[{"x":"fresh","y":"fresh","late":0,"end":110,"holes":[],"pending":[],"mae":1.0,"booked":1700,"rows":[["D",0,1900],["U",0,1000],["V",0,-1000],["B",0,-200]]},{"x":"fresh","y":"missing","late":1,"end":150,"holes":[[110,150]],"pending":[[110,150]],"mae":null,"booked":null,"rows":[]},{"x":"fresh","y":"fresh","late":1,"end":150,"holes":[[110,140]],"pending":[[120,140]],"mae":null,"booked":1700,"rows":[["D",0,1900],["U",0,1000],["V",0,-1000],["B",0,-200]]},{"x":"fresh","y":"fresh","late":1,"end":150,"holes":[[110,140]],"pending":[],"mae":2.0,"booked":1700,"rows":[["D",0,1900],["U",0,1000],["V",0,-1000],["B",0,-200]]},{"x":"fresh","y":"fresh","late":1,"end":150,"holes":[[110,140]],"pending":[[120,140]],"mae":null,"booked":null,"rows":[]},{"x":"fresh","y":"fresh","late":1,"end":150,"holes":[[110,140]],"pending":[],"mae":7.0,"booked":-200,"rows":[["D",1,-100],["U",0,1000],["V",0,-1000],["B",0,-200],["R",0,100]]}];
+let i=0,en=false;
+const el=id=>document.getElementById(id),tr=(a,b)=>en?b:a;
+const stories=[
+['До сбоя','Before restart','Оба инструмента на связи. Контрольная выписка подтверждает состав операций за два дня.','Both symbols are reporting. The independent statement confirms the two-day ledger.'],
+['Перезапуск','Restart','X работает. Сигнал Y из старого сеанса опоздал. В двух местных выписках пропали +$10 и −$10. Баланс совпал, состав нет.','X is live. A late Y heartbeat came from the previous session. Both local statements omit +$10 and −$10. Their net still matches.'],
+['Часть архива','Partial check','Y снова на связи. Проверены первые 10 мс пробела. Встречные проводки найдены, итог счёта снова доступен.','Y is reporting again. The first 10 ms of the gap are verified. Both missing entries have been recovered.'],
+['Сверено','Reconciled','Пробел Y закрыт по текущему архиву. Худшая цена для BUY по 100 равна 98. Один пункт равен единице цены.','The current archive covers the Y gap. A BUY at 100 saw a low of 98. One point equals one price unit.'],
+['Пересмотр','Revision','Внутри старого окна появился тик. Изменилась и выписка. До повторного чтения прежние значения нельзя показывать как актуальные.','A tick appeared inside an earlier window. The statement also changed. The previous figures are withheld until both revisions are checked.'],
+['Пересчёт','Recalculated','Новый минимум 93 увеличил MAE с 2 до 7 пунктов. Прибыль отменена. Комиссия и возврат остались двумя отдельными строками.','The new low of 93 raises MAE from 2 to 7 points. Profit was cancelled. The commission and refund remain separate entries.']
+];
+function render(){
+ const r=data[i],dash='<span class="warn">N/A</span>';
+ document.documentElement.lang=en?'en':'ru';
+ el('lang').textContent=tr('EN','RU');
+ el('theme').ariaLabel=tr('Сменить тему','Switch theme');
+ el('back').ariaLabel=tr('Назад','Previous');el('next').ariaLabel=tr('Далее','Next');
+ el('title').textContent=tr('Как меняется история после сверки','How reconciliation changes history');
+ el('subtitle').textContent=tr('Синтетический пример · 6 шагов · два инструмента и выписка за два дня','Synthetic example · 6 steps · two symbols and a two-day statement');
+ el('tabs').innerHTML=stories.map((s,k)=>'<button aria-current="'+(i===k)+'" data-step="'+k+'"><b>0'+(k+1)+'</b>'+tr(s[0],s[1])+'</button>').join('');
+ el('story').textContent=tr(stories[i][2],stories[i][3]);el('back').disabled=i===0;el('next').disabled=i===5;
+ const pulse=v=>v==='fresh'?'<b class="good">'+tr('На связи','Reporting')+'</b>':'<b class="warn">'+tr('Нет сигнала','No heartbeat')+'</b>';
+ const bar=(a,b,kind)=>'<div class="block '+kind+'" style="left:'+(a-100)*2+'%;width:'+(b-a)*2+'%"></div>';
+ const ranges=r.pending.map(([a,b])=>a+'–'+b).join(', ');
+ el('quotes').innerHTML='<h2>'+tr('Сигналы наблюдателя','Observer heartbeats')+'</h2><div class="row"><span>X · '+pulse(r.x)+'</span><span>Y · '+pulse(r.y)+'</span></div><div class="line"></div><small>'+tr('Архив Y · время брокера, мс','Y archive · broker time, ms')+'</small><div class="track">'+bar(100,r.end,'')+r.pending.map(([a,b])=>bar(a,b,'missing')).join('')+'</div><div class="scale"><span>100</span><span>110</span><span>120</span><span>130</span><span>140</span><span>150</span></div><p class="small">'+(ranges?'<span class="warn">'+tr('Требуется сверка ','Recheck ')+ranges+tr(' мс',' ms')+'</span>':tr('Сверено до ','Verified through ')+r.end+tr(' мс',' ms'))+'</p><div class="line"></div><small>'+tr('MAE позиции BUY по Y','MAE · BUY on Y')+'</small><div class="big" id="mae">'+(r.mae==null?dash:r.mae+tr(r.mae===1?' пункт':r.mae<5?' пункта':' пунктов',' pt'))+'</div><small>'+tr('Запоздалых сигналов старого сеанса · ','Late heartbeats from old session · ')+r.late+'</small>';
+ const usd=c=>(c<0?'−':c>0?'+':'')+'$'+(Math.abs(c)/100).toFixed(2);
+ const labels={D:i===5?tr('День 1 · комиссия после отмены','Day 1 · retained commission'):tr('День 1 · сделка с комиссией','Day 1 · trade net of commission'),U:tr('День 1 · прибыль','Day 1 · profit'),V:tr('День 1 · убыток','Day 1 · loss'),R:tr('День 2 · возмещение','Day 2 · refund'),B:tr('День 2 · комиссия','Day 2 · commission')};
+ el('money').innerHTML='<h2>'+tr('Счёт · проведено за два дня','Account · posted over two days')+'</h2><div id="total" class="big">'+(r.booked==null?dash:usd(r.booked))+'</div>'+(r.booked==null?'<p class="warn">'+tr('Состав выписки не подтверждён','Statement contents unverified')+'</p>':'<table>'+r.rows.map(([id,rev,sum])=>'<tr><td>'+labels[id]+'</td><td>'+usd(sum)+'</td></tr>').join('')+'</table><div class="line"></div><small>'+tr('Начисление −$2 в первый день заменено проводкой во второй. Расход учтён один раз.','The day-one $2 accrual was settled on day two. The expense is counted once.')+'</small>');
+ el('note').textContent=tr('Каждый шаг показывает сохранённый результат локальной проверки. Сверка версии архива не гарантирует полноту исходного потока брокера.','Each step is a saved local check. Verifying an archive revision does not prove that the original broker feed was complete.');
+}
+el('tabs').onclick=e=>{const b=e.target.closest('button');if(b){i=Number(b.dataset.step);render();el('tabs').children[i].focus()}};
+el('next').onclick=()=>{i++;render()};el('back').onclick=()=>{i--;render()};
+el('lang').onclick=()=>{en=!en;render()};el('theme').onclick=()=>document.body.classList.toggle('light');
+render();
+</script></html>
