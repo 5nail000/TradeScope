@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from order_timing import PROFILE
+from order_timing import PROFILE, coverage, verify_intervals
 from test_tickmill_dashboard import snapshot
 from tickmill_capture import capture
 from tickmill_dashboard import project
@@ -76,6 +76,43 @@ def values(row):
 
 
 class OrderTimingTests(unittest.TestCase):
+    def test_order_coverage_uses_distinct_references_and_observed_endpoints(self):
+        v1 = snapshot()
+        v1["orders"] = 5
+        v1["deals"].append(v1["deals"][1].copy())
+        self.assertEqual(coverage(project(v1)), dict(orders=5, linked=2, multiple=0, unlinkedFills=0,
+                                                     difference=3, measured=None))
+        v1["deals"][2]["order"] = "0"
+        self.assertEqual(coverage(project(v1))["unlinkedFills"], 1)
+        model = project(distribution_sample())
+        self.assertEqual(coverage(model), dict(orders=26, linked=24, multiple=1, unlinkedFills=0,
+            difference=2, undated=1, measured=dict(first_ms=21, full_ms=20, span_ms=1, done_ms=23),
+            withoutFills=dict(cancelled=1, filled=0, rejected=1, expired=0, other=0)))
+        model["timing"]["21"]["fills"] += 1
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            coverage(model)
+
+    def test_no_fill_status_is_not_proof_of_cancellation(self):
+        data = distribution_sample()
+        for ticket, state in (("402", 4), ("403", 6), ("404", 99)):
+            data["order_rows"].append(dict(data["order_rows"][0], ticket=ticket, state=state))
+            data["orders"] += 1
+        result = coverage(project(data))
+        self.assertEqual(result["difference"], 5)
+        self.assertEqual(result["withoutFills"], dict(cancelled=1, filled=1, rejected=1, expired=1, other=1))
+
+    def test_independent_endpoint_check_rejects_shift_and_missing_zero(self):
+        data = sample()
+        orders = project(data)["timing"]
+        for row in data["order_rows"]:
+            ticket = row["ticket"]
+            fills = [d for d in data["deals"] if d["order"] == ticket and d["type"] in (0, 1)]
+            for key in ("first_ms", "full_ms", "span_ms", "done_ms"):
+                changed = dict(orders[ticket])
+                changed[key] = 1 if changed[key] is None else None
+                with self.assertRaisesRegex(ValueError, "interval mismatch"):
+                    verify_intervals(row, fills, changed)
+
     def test_equal_totals_different_pause_and_real_zero(self):
         data = sample()
         self.assertEqual(values(project(data)["timing"]["10"]), (0,0,None,0))

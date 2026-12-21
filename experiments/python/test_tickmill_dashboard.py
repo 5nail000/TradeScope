@@ -1,10 +1,13 @@
 """Synthetic demo records. No broker connection or account identifiers."""
 import unittest
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from types import SimpleNamespace
 
 from tickmill_capture import capture
-from tickmill_dashboard import project, stamp
+from tickmill_dashboard import build, imported_snapshot, project, render, stamp
 
 
 def snapshot():
@@ -22,6 +25,46 @@ def snapshot():
 
 
 class HistoryProfileTests(unittest.TestCase):
+    def test_source_days_keep_funding_separate_and_preserve_group_key(self):
+        data = dict(snapshot(), captured="2023-12-31T22:15:00+00:00")
+        data["deals"].append(data["deals"][2].copy())
+        result = imported_snapshot(data)
+        self.assertEqual(result["importedDays"], {
+            "2023-12-31":dict(count=1, booked=-20, external=10000),
+            "2024-01-01":dict(count=1, booked=1175, external=0)})
+        def key(model):
+            return next(s for s in render(model).splitlines() if s.startswith("const settingsKey="))
+        self.assertEqual(key(result),key(project(data)))
+        self.assertNotIn("openExcursions", result)
+        self.assertNotIn("floatingSnapshots", result)
+
+    def test_shift_between_days_rejected_even_if_balance_matches(self):
+        data = dict(snapshot(), captured="2024-01-02T12:00:00+00:00")
+        model = project(data)
+        model["rows"][0][0] = model["rows"][1][0]
+        with patch("tickmill_dashboard.project", return_value=model):
+            with self.assertRaisesRegex(ValueError, "Daily posting mismatch"):
+                imported_snapshot(data)
+
+    def test_saved_profiles_and_refused_rebuild_preserve_previous_page(self):
+        from test_order_timing import sample
+        with TemporaryDirectory() as work, patch("tickmill_dashboard.PRIVATE", Path(work)):
+            for orders, suffix, data in [(False,"",dict(snapshot(),captured="2024-01-02T12:00:00+00:00")),
+                                          (True,"-v2",sample())]:
+                source = Path(work)/f"history{suffix}.json"
+                target = Path(work)/f"TradeScope-Tickmill{suffix}.html"
+                source.write_text(json.dumps(data),encoding="utf-8")
+                build(orders)
+                expected = target.read_bytes()
+                self.assertIn(b'"importedDays":',expected)
+                self.assertEqual(b'"timing":' in expected,orders)
+                for change in (dict(synthetic=True),dict(balance="0"),dict(captured="2024-01-01"),
+                               dict(profile="other")):
+                    source.write_text(json.dumps(dict(data,**change)),encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        build(orders)
+                    self.assertEqual(target.read_bytes(),expected)
+
     def test_partial_manual_exit_and_open_remainder(self):
         data = project(snapshot())
         self.assertEqual([x[-1] for x in data["rows"]], [-20, 1175])

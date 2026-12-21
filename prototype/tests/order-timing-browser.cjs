@@ -5,11 +5,40 @@ const {execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');
 
 function fixture(preview=false,profile='sample'){
-  const source=profile==='study'?`
+  const coverage=profile==='coverage';
+  if(coverage)profile='distribution_sample';
+  const lesson={open:'from history_open import lesson as study',
+    day:'from history_open import lesson as study',
+    owners:'from history_open import lesson as study',
+    stops:'from history_stops import lesson as study',
+    money:'from history_money import lesson as study',
+    rollover:'from history_money import inputs, attach',
+    ranges:'from history_excursions import distribution_lesson as study',
+    excursions:'from history_excursions import lesson as study',
+    overview:'from history_prices import lesson as study',study:'from history_shift import study',quotes:'from history_quotes import lesson as study',
+    prices:'from history_prices import lesson as study',spreads:'from history_spreads import lesson as study'}[profile];
+  const source=lesson?`
 import sys
-from history_shift import study
+${lesson}
 from tickmill_dashboard import render
-sys.stdout.buffer.write(render(study()).encode('utf-8'))
+${profile==='rollover'?`
+from decimal import Decimal
+data, feeds, specs, starts = inputs()
+next(d for d in data['deals'] if d['ticket']=='11032')['swap'] = '-0.50'
+for key in ('balance','equity'):
+    data[key] = str(Decimal(data[key])-Decimal("0.50"))
+model = dict(attach(data, feeds, specs, flat_starts=starts), previewExcursions=True, previewWinners=True)
+`:'model = study()'}
+if ${['day','owners'].includes(profile)?'True':'False'}:
+    model.update(previewOpen=False, previewDay=True)
+if ${profile==='owners'?'True':'False'}:
+    # Same synthetic cash flows, different entry owner on the second LAB-SELL position.
+    for row in model['rows']:
+        if row[3] == '106':
+            row[4] = row[9] = '202'
+if ${profile==='overview'?'True':'False'}:
+    model.update(previewOrders=False, previewOverview=True)
+sys.stdout.buffer.write(render(model).encode('utf-8'))
 `:`
 import sys
 from tickmill_dashboard import project, render
@@ -22,7 +51,8 @@ if ${preview?'True':'False'}:
 model = project(data)
 model["synthetic"] = True
 if ${profile==='distribution_sample'?'True':'False'}:
-    model["previewOrders"] = True
+    model["previewOrders"] = ${coverage?'False':'True'}
+    model["previewCoverage"] = ${coverage?'True':'False'}
 sys.stdout.buffer.write(render(model).encode('utf-8'))
 `;
   const doc=execFileSync('python',['-c',source],{cwd:path.resolve(__dirname,'../../experiments/python'),

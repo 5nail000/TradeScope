@@ -56,7 +56,9 @@ function panelHeader(title){
 function directoryPanel(pick=state.ea){
   const available=ids.filter(id=>id!=='manual');
   panel.innerHTML=panelHeader(t('Имена и группы','Names & groups'))+`
-    <p>${directorySaved?t('Настройки хранятся в этом браузере для этого снимка.','Saved in this browser for this snapshot.'):t('Хранение недоступно. Правки действуют до закрытия страницы.','Storage unavailable. Edits last until you close this page.')}</p>
+    <p>${!directorySaved?t('Хранение недоступно. Правки действуют до закрытия страницы.','Storage unavailable. Edits last until you close this page.'):
+      settingsKey.startsWith('tradescope.history.source.')?t('Настройки сохраняются в этом браузере для следующих выгрузок того же источника и формата.','Saved in this browser for future exports from this source and format.'):
+      t('Настройки хранятся в этом браузере для этого снимка.','Saved in this browser for this snapshot.')}</p>
     <form id="aliases">
       <label>Magic<select name="magic">${available.map(id=>`<option value="${id}" ${pick===id?'selected':''}>${esc(owner(id))}</option>`).join('')}</select></label>
       <label>${t('Название для этого Magic на всех символах','Label for this magic ID across all symbols')}<input maxlength="48" name="name" autocomplete="off"></label>
@@ -109,7 +111,12 @@ function groupEditor(id){
   const form=panel.querySelector('form'),f=form.elements;
   const checks=[...form.querySelectorAll('[name=members]')];
   const others=directory.groups.filter(x=>x.id!==id);
-  const draft=()=>({id:id||'g'+Date.now(),name:f.name.value.trim(),from:f.from.value,
+  // Clock values can repeat. Reserve one ID for the whole edit, including previews.
+  const used=new Set(versions.flatMap(version=>version.groups.map(group=>group.id)));
+  let serial=Date.now();
+  while(used.has('g'+serial))serial++;
+  const draftId=id||'g'+serial;
+  const draft=()=>({id:draftId,name:f.name.value.trim(),from:f.from.value,
     until:f.through.value?iso(Date.parse(f.through.value)+day):'',
     members:checks.filter(c=>c.checked).map(c=>c.value)});
   const preview=()=>{

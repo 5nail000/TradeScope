@@ -70,6 +70,82 @@
 
 ### TEST-DASH-001
 
+[HISTORY-83](../research/history-collector-lock-results.md) · Пройдены python -m unittest test_tickmill_observer из experiments/python, node prototype/tests/history-observer-browser.cjs и node prototype/tests/history-session-browser.cjs. Проверены два процесса, аварийное завершение и параллельный просмотр.
+
+[HISTORY-82](../research/history-open-directions-results.md) · Проверены 19 групп, общий итог и фильтры. Пройдены node prototype/tests/history-observer-browser.cjs, node prototype/tests/history-changes-browser.cjs, node prototype/tests/history-session-browser.cjs и node prototype/tests/history-lab-browser.cjs.
+
+[HISTORY-81](../research/history-ticket-lookup-results.md) · Пройдены node prototype/tests/history-observer-browser.cjs, node prototype/tests/history-changes-browser.cjs, node prototype/tests/history-session-browser.cjs и node prototype/tests/history-lab-browser.cjs. Проверены результаты по разным типам, строки без исполнений и номера без округления.
+
+[HISTORY-80](../research/history-order-coverage-results.md) · Сверены данные v1 с исходными строками. На имитаторе проверен v2. Пройдены node prototype/tests/history-observer-browser.cjs, node prototype/tests/history-changes-browser.cjs и node prototype/tests/history-session-browser.cjs.
+
+[HISTORY-79](../research/history-observer-archive-results.md) · Пройдены node prototype/tests/history-observer-browser.cjs и node prototype/tests/history-session-browser.cjs. Проверены хранение при выключенном просмотре, повтор при старте и переход на одиночный сбор после ошибки.
+
+[HISTORY-78](../research/history-observer-age-results.md) · Пройдены node prototype/tests/history-observer-browser.cjs и node prototype/tests/history-session-browser.cjs. Проверены обновление без смены снимка и восстановление после задержки.
+
+[HISTORY-77](../research/history-observed-equity-results.md) · Пройдены node prototype/tests/history-changes-browser.cjs, node prototype/tests/history-observer-browser.cjs, node prototype/tests/history-session-browser.cjs и node prototype/tests/history-lab-browser.cjs. Проверены остаток, частичный и последний выход, спорная версия, пополнение и вывод.
+
+[HISTORY-76](../research/history-closure-groups-results.md) · Проверены все шесть причин закрытия и группы результата на сохранённом v1. Пройдены node prototype/tests/history-excursions-browser.cjs, node prototype/tests/history-lab-browser.cjs, node prototype/tests/history-observer-browser.cjs и node prototype/tests/history-session-browser.cjs.
+
+[HISTORY-75](../research/history-shared-timing-results.md) · Сверены размеры, идентичность восстановленных снимков и совместимость с прежними заголовками. Пройдены node prototype/tests/history-observer-browser.cjs и node prototype/tests/history-session-browser.cjs.
+
+[HISTORY-74](../research/history-demo-observer-results.md) · Пройдены python -m unittest test_tickmill_observer из experiments/python, node prototype/tests/history-observer-browser.cjs и node prototype/tests/history-session-browser.cjs. Проверены обновление без потери выбора и сохранение старого файла при сбое.
+
+[HISTORY-73](../research/history-comparison-performance-results.md) · Проверить неизменность графика и деталей при смене метрики. Пройдены node prototype/tests/history-session-browser.cjs и node prototype/tests/history-changes-browser.cjs.
+
+[HISTORY-72](../research/history-booked-decline-results.md) · Сверить все торговые дни, сумму вкладов и возврат. Пройдены prototype/tests/history-booking-path.test.cjs и node prototype/tests/history-session-browser.cjs. Для MET-DASH-006 зафиксирован booked-decline-v1.
+
+[HISTORY-71](../research/history-local-viewer-results.md) · Проверить доступ к снимку и смену версии с открытым окном. Пройдены node prototype/tests/history-session-browser.cjs и node prototype/tests/history-changes-browser.cjs.
+
+[HISTORY-70](../research/history-export-preferences-results.md) · Повторить открытие с сохранённым выбором, заменить выгрузку и вернуться. Пройдены node prototype/tests/history-changes-browser.cjs и node prototype/tests/history-day-browser.cjs.
+
+[HISTORY-69](../research/history-shared-days-results.md) · Проверить прямые ссылки на прежние дни, откат и чтение старых страниц. Пройдены python experiments/python/tickmill_store_size.py и node prototype/tests/history-changes-browser.cjs.
+
+[HISTORY-68](../research/history-imported-costs-results.md) · Сравнить исходные комиссии, свопы и сборы по символам и Magic, проверить пересечение групп. Дополнительно пройдены node prototype/tests/history-changes-browser.cjs и node prototype/tests/history-lab-browser.cjs.
+
+[HISTORY-67](../research/history-changes-results.md) · Проверить переход от изменения к исполнению и сохранение прежних итогов при пропуске. Пройден node prototype/tests/history-changes-browser.cjs.
+
+[HISTORY-66](../research/history-export-status-results.md) · Проверить давность, предупреждение при несовпадении часов и сохранение двух групп при совпадающем времени создания.
+
+[HISTORY-65](../research/history-local-store-results.md) · Повторить импорт, прочитать все страницы из одного среза, восстановить HTML без JSON и проверить переход из сводки к исполнению.
+
+[HISTORY-64](../research/history-imported-day-results.md) · Сопоставить последний день счёта с выгрузкой. Проверить все исполнения, переход из проводки, открытый остаток и отказ при изменении даты без изменения баланса.
+
+[HISTORY-56](../research/history-period-archive-results.md) · Сопоставить 12 и 7 торговых строк с 19 за два дня. Пополнение +100 USD не входит в проведённую сумму. При неизвестном начале вклад и расхождение недоступны.
+
+[HISTORY-54](../research/history-correction-results.md) · Сопоставить вклад +7,50 и +7,25 USD, две версии #13020 и девять наблюдений. Устаревшие Balance или Equity блокируют сборку пары страниц.
+
+[HISTORY-53](../research/history-archive-results.md) · Проверить семь проводок дневной страницы, повтор импорта и срезы до и после исправления комиссии. При утрате покрытия запретить подтверждение итога.
+
+[HISTORY-47](../research/history-account-change-results.md) · Проверены −1 USD по Balance из комиссии, −332 USD по Equity без проводок, граничное исполнение и разрыв пути.
+
+[HISTORY-43](../research/history-daily-drawdown-results.md) · На девяти снимках подтверждено наблюдаемое снижение Balance 1,00 и Equity 332,00 USD. График разорван, максимум за весь период неизвестен.
+
+[HISTORY-42](../research/history-symbols-results.md) · По символу LAB-SELL сумма двух владельцев +119,00 USD. Для Magic 202 проверены две сделки #106 и возврат. Для двух групп сохранён итог −27,50 USD.
+
+[HISTORY-34](../research/history-overlap-results.md) · По группам Lab A и Lab B раскрыть пересечение, сверить повторы проводок +12,00 и вклада +6,00 USD и перейти к позиции #103.
+
+[HISTORY-30](../research/history-day-results.md) · FR-DASH-001/005. Сопоставить 323/329 USD за 1 января и 338/336,50 USD на 2 января. Удалить снимок в копии и проверить N/A вместо будущей суммы.
+
+[HISTORY-29](../research/history-quality-results.md) · FR-DQ-001–003. Проверить основания счётчиков, переход к #303 и исключённому #1032, историческое N/A и возврат к тому же периоду.
+
+[HISTORY-28](../research/history-comparison-results.md) · FR-DASH-002. Сопоставить результаты с OVERVIEW-01. Сверить общий вклад −27,50 USD в Lab A и Lab B, раскрыть #103 и снять фильтр Magic с сохранением групп.
+
+[HISTORY-27](../research/history-contribution-results.md) · MET-DASH-004. Сверить итог +7,50 USD, #103 с вкладом +6 USD, #302 с −3,50 USD и пропуск начального снимка.
+
+[HISTORY-26](../research/history-open-risk-results.md) · FR-DASH-005. Проверить −36,50 USD у двух убыточных позиций, возврат к OPEN-BUY и отсутствие текущих котировок у #103 на прошлую дату.
+
+[HISTORY-25](../research/history-episode-results.md) · MET-DASH-005. Просадка Equity без внешних движений 30 USD, выбор снимков на 10, 20 и 30 мс и отсутствие длительности при разрыве.
+
+[HISTORY-24](../research/history-drawdown-results.md) · FR-DASH-004. Проверить просадку Equity 430 и 30 USD, при пропуске минимума 400 и 20 USD с разрывом всех линий.
+
+[HISTORY-23](../research/history-period-check-results.md) · FR-DASH-004. Проверить +15 USD по Balance, +7,50 USD по Equity и ненулевое расхождение при изменении начала на цент.
+
+[HISTORY-22](../research/history-floating-results.md) · FR-DASH-003. Сопоставить счёт и выбор, изменение +70 USD в контроле, пропуск начала и закрытие остатка после полуночи.
+
+[HISTORY-13](../research/history-overview-results.md) · Проверить переход из обзора к распределению по регистрации и возврат. Денежный результат сохраняет дату проводки.
+
+[HISTORY-14](../research/history-legs-results.md) · Сверить P50, P95 и покрытие входов, выходов и ордеров без связи. Проверить возврат после выбора операции.
+
 [POST-02](../research/archive-results.md) · после отмены удержано −1 USD и возвращено +1 в другой день. Отдельный сбор −0,50 остаётся в сумме. Начисление −2 и его проводка дают изменение −2. При неоднозначной связи итог недоступен.
 
 [MATH-01](../research/audit-math-results.md) · сверить вывод 400 отдельно от торгового падения Equity 30, затем скрыть промежуточную оценку.
@@ -100,6 +176,26 @@
 
 ### TEST-MAE-001
 
+[HISTORY-58](../research/history-period-path-results.md) · На срезе 1 января открыть MAE и MFE BUY #103 по Bid. Проверить 25 и 10 пунктов по двум тикам. Только в полной истории MFE достигает 40.
+
+[HISTORY-40](../research/history-loss-episodes-results.md) · Подтверждено, что у SELL #101 суммарный убыток по времени 7749 мс, самый долгий эпизод 4999 мс. Переходы к его границам не меняют фильтры.
+
+[HISTORY-39](../research/history-winner-overview-results.md) · Проверен переход из обзора 2 января к минимуму BUY #103 до полуночи. При +12,00 за день полный итог +16,00 USD. У #102 пропуск отделён от нулевого убытка.
+
+[HISTORY-17](../research/history-money-results.md) · FR-MAE-004. Сверить денежный путь SELL и максимум падения 350 USD. В BUY #103 после частичного выхода проверить пик 28 USD и итог 16 USD.
+
+[HISTORY-18](../research/history-capture-results.md) · MET-MAE-005–008. Сверить 7 749 мс в убытке, два восстановления, 40% удержания и 180 USD от пика до итога.
+
+[HISTORY-19](../research/history-winners-results.md) · UC-002. Сверить первое место #212 по убытку от входа, переход к Ask 102,40 и исключения из денежного сравнения.
+
+[HISTORY-20](../research/history-open-results.md) · Сверить Ask на последней миллисекунде, отсутствие будущих цен, 2/5 открытых и 3/6 закрытых.
+
+[HISTORY-21](../research/history-reconcile-results.md) · FR-MAE-004. Сверить остаток 0,6 лота, своп −0,50 USD, расхождение +1 USD и две недоступные оценки.
+
+[HISTORY-16](../research/history-ranges-results.md) · FR-MAE-003, FR-DQ-003. Сверить состав каждого диапазона, причины исключения и выбор по последнему выходу. Переход от прибыльной SELL #212 к Ask 102,40, от BUY #103 к минимуму Bid за предыдущие сутки.
+
+[HISTORY-15](../research/history-excursions-results.md) · пункты 1, 2 и 4 на синтетической истории v2. Сверить первое достижение, покрытие по прибыльным позициям и переход от закрытия к тикам предыдущего дня. Денежный путь проверяется отдельно.
+
 [MATH-01](../research/audit-math-results.md) · проверить отдельно экстремумы в цене и пунктах на меняющихся спецификациях BUY и SELL, пустую пару и недоказанный порядок.
 
 [PATH-01](../research/path-results.md) · длительности, восстановление и удержание прибыли.
@@ -127,6 +223,8 @@
 
 ### TEST-LAT-001
 
+[HISTORY-48](../research/history-response-results.md) · Интервалы 1000 и 5 мс по истории сохраняются при добавлении ответов 1020 и 1025 мс. Время доставки 2 с не изменяет ни одну пару значений.
+
 [LAT-02](../research/ping-results.md) · AUD-009. Повторить 100 отдельных чтений по 3200 мкс. P50 и P95 по чтениям равны 3,2 мс. Число сетевых проб и их возраст неизвестны. Повтор записи не добавляет чтение. Отметить паузу в опросе, отделить отключение и новый сеанс. При двух одинаковых парах регистрация → исполнение по 5 мс без данных отправителя ответ неизвестен в обоих случаях. При подключении эталона получить 5 и 1 005 мс, только второй ответ достигает секунды. Повторить с неверным сеансом, режимом и номером запроса. Для диапазона 999–1 001 мс превышение порога 1 000 мс неизвестно.
 
 [LAT-01](../research/latency-lab-results.md) · Порядок событий, пробой и замедление.
@@ -148,7 +246,17 @@
 
 ### TEST-LAT-002
 
+[HISTORY-46](../research/history-window-comparison-results.md) · На полных окнах получены +935 мс и +100 п.п. от 500 мс. При 19/20 разности скрыты. Проверены переходы к базе, ордерам окна и исключениям.
+
+[HISTORY-38](../research/history-order-quotes-results.md) · Подтверждены разные компоненты цены у #21 и #41 при 980 мс до первой сделки. При пропусках покрытие котировок 18/40 без изменения списка.
+
+[HISTORY-37](../research/history-profiles-results.md) · Проверено, что 40/120 в обзоре дают 40/60 по входам и две страницы ордеров. При возврате восстановлены фильтры.
+
+[HISTORY-36](../research/history-thresholds-results.md) · Проверено совпадение списков от 500 и 1000 мс с долями 4/21 и 2/21 при двух ордерах в диапазоне 500–999 мс.
+
 [LAT-01](../research/latency-lab-results.md) · Порядок событий, пробой и замедление. [HISTORY-09](../research/history-shift-results.md) · Проверка окон на синтетическом импорте и в интерфейсе.
+
+[HISTORY-11](../research/history-spreads-results.md) · Повторить один план с постоянным спредом, расширением и пропусками котировок. При 0/20 и 18/20 полных пар в двух последовательных окнах сохраняются 20/20 интервалов и рост медианы на 935 мс. В первом окне сравнение спреда недоступно, во втором медиана изменения +20 пунктов.
 
 **Сдвиг без пересечения секунды.** Для синтетической проверки задать одно сочетание счёта, версии, символа, направления, объёма, сессии, типа входа и метода. Базовое окно содержит 20 ордеров по 45 мс. Два следующих окна содержат по 20 ордеров по 980 мс при том же пинге. Правило только для этого примера — медиана выросла минимум на 500 мс в двух последовательных полных окнах по 20 пригодных ордеров.
 
@@ -158,6 +266,8 @@
 
 ### TEST-LAT-003
 
+[HISTORY-44](../research/history-stops-results.md) · Воспроизведены 80 мс после одного часа ожидания по Ask и Bid. При отсутствии подтверждений интервал N/A. Рыночные выходы учтены отдельно.
+
 [Определение интервала пробоя](../analytics/breakout-execution.md).
 
 [LAT-01](../research/latency-lab-results.md) · Порядок событий, пробой и замедление.
@@ -165,6 +275,20 @@
 **Отложенный пробой.** Buy Stop 100,00 выставлен за час до пробоя. До перехода Ask 99,99. В 11:00:00.000 Ask достигает 100,01, первая сделка в 11:00:00.080. При известных условиях активации и полном наблюдаемом потоке оценка от первого подходящего тика равна 80 мс, отмечен перескок уровня. Серверный момент активации неизвестен. Ордер исключён из распределения рыночных входов. Зеркальный Sell Stop проверить по Bid от 100,01 к 99,99. При разрыве в момент перехода оценка недоступна.
 
 ### TEST-POS-001
+
+[HISTORY-63](../research/history-swap-warning-results.md) · Выбрать OPEN-BUY и проверить причину рядом со сверкой. Сменить выбор на OPEN-SELL и убедиться, что предупреждение исчезло.
+
+[HISTORY-62](../research/history-daily-swaps-results.md) · Открыть #401. Сверить +9,50 USD до и после частичного выхода, +8,60 после второго переноса и +14,60 после закрытия. Проверить исключение пути при неверной дневной разбивке.
+
+[HISTORY-61](../research/history-open-money-results.md) · Проверить минимум SELL #301 на втором Ask 100,50, конфликт свопа #302 и в отдельном варианте #103 изменение с +10 до +9,50 USD в полночь с итогом +15,50 USD при закрытии.
+
+[HISTORY-60](../research/history-inventory-risk-results.md) · В описи за 1 января проверить +6 USD, перейти к минимуму −25 USD и сменить фильтр с LAB-BUY на LAB-SELL. Пустой выбор скрывает предыдущий минимум.
+
+[HISTORY-59](../research/history-period-money-results.md) · Проверить минимум −25 USD, 2 899 мс убытка и переход от +10 USD на одном лоте к +4 USD проведённых и +6 USD на остатке. Сверить отличие от полной истории.
+
+[HISTORY-57](../research/history-position-cutoff-results.md) · Сопоставить две сделки #103 на первую границу с тремя в полной истории. На первой границе сверить остаток 0,6 и +10 USD с учётом открытой части, на второй +16 USD с открытия.
+
+[HISTORY-50](../research/history-levels-results.md) · У #103 факт выхода по TP не превращается в точный уровень. У #302 явное отсутствие TP отличено от пропуска. Переход к частичному выходу сохраняет остаток 0,6 лота.
 
 [POS-02](../research/close-by-results.md) · FR-POS-001/002, FR-DASH-002, FR-MAE-003. Сменить основную сторону Close By между двумя EA. При равном объёме счёт получает +200 USD один раз, при 1 и 0,6 лота +120 USD и остаётся 0,4 лота большей стороны. Сверить частичные выходы и дубликаты. До второй стороны результат предварителен. Проверить отдельную метку в [сравнении](../analytics/portfolio-analytics.md) и сохранение фактических проводок.
 
@@ -178,7 +302,15 @@
 
 ### TEST-EXEC-001
 
-[TCA-01](../research/tca-results.md) · опорные цены, движение и остаток.
+[HISTORY-51](../research/history-fill-quotes-results.md) · Для 5/7 исполнений доступны цены, для 4/7 пункты. Проверены фактическая сторона закрытия, переход к тику и сохранение нуля.
+
+[HISTORY-41](../research/history-group-costs-results.md) · Проверены исходные знаки комиссии, свопа, сбора и возврата. Для общих издержек −1,30 USD сумма столбцов −2,25 даёт уникальный итог −0,95.
+
+[HISTORY-35](../research/history-booked-results.md) · Раскрыть состав проведённой суммы OPEN-BUY, проверить комиссию на входе, пять проводок вне выбора и сумму счёта. Убедиться, что две ошибки с нулевой общей разностью обнаружены.
+
+[TCA-01](../research/tca-results.md) · опорные цены, движение и остаток. [HISTORY-10](../research/history-quotes-results.md) · выбор Bid/Ask и расчёт на частичном выходе SELL в учебном профиле v2.
+
+[HISTORY-12](../research/history-prices-results.md) · Сверить отклонение от начальной Ask и оба компонента по первой сделке. Отдельно проверить знак SELL, пропуски и совпадающее время.
 
 [MONEY-01](../research/money-results.md) · расходы на входе и выходе, сверка баланса демосчёта.
 
@@ -189,6 +321,14 @@
 При подтверждённой цене покупки 100,00 отклонение VWAP равно +0,06 цены. Для закрывающей продажи по 99,90 при подтверждённом SL 100,00 ухудшение равно +0,10. Без опоры цена исполнения остаётся видимой. В отдельной сверке проводки +24, −2, −1 и −0,50 USD дают +20,50 USD. Оценочные издержки не вычитаются повторно. Один наблюдаемый отказ при неизвестном числе запросов показывается без доли отказов.
 
 ### TEST-DATA-001
+
+[HISTORY-84](../research/history-identifiers-results.md) · Неверная запись номера блокирует новую выгрузку. Проверить разные номера у верхней границы uint64 при восстановлении SQLite и переходе к сделке из поиска.
+
+[PUB-02](../research/publication-process-results.md) · На одинаковой входной серии измерить время до подтверждения от плановой подачи и очередь во время чтения входов и расчёта. Завершить дочерний процесс после получения задания, повторить после истечения срока и вернуть старый процесс. Сверить все ревизии и сумму страниц.
+
+[PUB-01](../research/publication-results.md) · Задержать расчёт, принять исправление на отдельном подключении, опубликовать новое поколение, затем вернуть старую попытку. Проверить сохранность нового результата и ссылок на его входы.
+
+[TASK-201](../tasks/TASK-201-backend-proposals.md) · До принятия [ADR-002](../architecture/adr/ADR-002-processing.md) проверить повторную выдачу задания и запоздалую публикацию после изменения входов. Для [ADR-004](../architecture/adr/ADR-004-storage.md) сверить граничные номера и точность объёмов при полном проходе записи и чтения.
 
 [CHECK-02](../research/archive-results.md) · общий пропуск +10 и −10, неполная группа одинаковых меток, поздняя вставка тика. До сверки скрыть зависимый итог. Сохранить входы прежней версии и пересчитать MAE с 2 до 7 пунктов.
 
@@ -204,6 +344,8 @@
 
 ### TEST-REL-001
 
+[HISTORY-49](../research/history-sources-results.md) · Сверены девять состояний. При потере heartbeat у A свежесть B не меняет вывод. При недоступности API указан возраст среза, после сверки сделок виден разрыв котировок.
+
 [WIRE-03](../research/archive-results.md) · X продолжает передавать данные. Для Y сохранить последнее подтверждение до перезапуска, запоздалый сигнал и открытый разрыв. Частичная сверка Y не меняет X.
 
 [WIRE-02](../research/continuity-results.md) · утратить очередь отправителя и основной узел после исправления владельца при неизменной сумме. Блокировать старый срез. Восстановить правильную ревизию и связи из независимого журнала.
@@ -217,6 +359,8 @@
 Вернуть историю ордеров и сделок, оставив пробел в тиках. Законченная сверка операций не закрывает пробел котировок. На недоступный интервал показывается причина или неопределённость. Отдельно сравнить отсутствие heartbeat, закрытую торговую сессию при работающем агенте и явное сообщение терминала об отключении.
 
 ### TEST-VER-001
+
+[HISTORY-52](../research/history-assignments-results.md) · Граница 10:00 и исправление на 11:00 проверены. Изменение границы у #103 не поменяло три исполнения. Конфликт и пробел блокируют полную атрибуцию.
 
 [VER-02](../research/role-results.md) · Сверить V1 при постановке, V2 при входе и менеджера на выходе. Сохранить +20 один раз при пересечении групп. Выделить неопределённого владельца отдельно. При исправлении границы повторить старый срез без изменений.
 
@@ -250,6 +394,8 @@
 
 ### TEST-UI-001
 
+[HISTORY-33](../research/history-preferences-results.md) · В дневном примере сменить язык, тему, день, группу, Magic и сортировку. После перезагрузки проверить сохранение выбора, затем исчезновение Magic и явный сброс без удаления групп.
+
 [TASK-056](../tasks/TASK-056-context-charts.md) · проверить клавиатурный возврат к исходному столбцу, область экспорта, накопленные комиссии и совпадение диапазонов задержки с числом строк.
 
 [TASK-058](../tasks/TASK-058-prototype-fixes.md) · [UIA-001–009](../audits/dialog-026.md). Сверить общий поток и опору с Replay, пропуски на пересечениях, пустой отбор EURJPY, локальный сброс, возврат после удаления группы, поиск по источникам, сравнения и единицы курса.
@@ -260,6 +406,12 @@
 
 ### TEST-OUT-001
 
+[HISTORY-55](../research/history-revision-reports-results.md) · Сравнить подробные файлы OPEN-BUY с вкладом −3,50 и −3,75 USD и обобщённые сводки всего дня. Проверить отсутствие ID срезов и блокировку сохранения по устаревшему предпросмотру второй редакции.
+
+[HISTORY-32](../research/history-summary-results.md) · Проверить порог 5 проводок, сумму −0,01 USD в [−500, 0), идентичность байтов внутри диапазона и отказ после подготовки в другой вкладке.
+
+[HISTORY-31](../research/history-report-results.md) · По выбору OPEN-BUY проверить −3,50 USD, отсутствие исходных тикетов и скрытых меток в байтах отчёта, повторный просмотр и открытие в отдельном контексте без сети и скриптов.
+
 [SHARE-01](../research/share-results.md) · Сопоставить две подробные выгрузки и одну уникальную строку. Проверить весь HTML на скрытые метки и исключённую позицию. Проверить блокировку небольшой и пересекающейся сводок.
 
 [HTML-01](../research/preview-results.md) · Автономные файлы TradeScope.
@@ -267,6 +419,8 @@
 **Отчёт для друга.** Выбрать одну группу, добавить контрольные приватные метки к позициям внутри и вне неё. Открыть файл без сети в новом профиле. Сверить итог, время и качество. Проверить встроенные данные и метаданные файла. Там нет приватных меток, исключённых строк, реквизитов и внешних запросов. Изменения рабочего счёта не отражаются в файле.
 
 ### TEST-DEMO-001
+
+[HISTORY-45](../research/history-lab-results.md) · Из локального меню пройдены четыре маршрута к синтетическим данным и обратно с сохранением языка и темы. Совпали числа на исходном выборе.
 
 [Автономная сборка Dialog 025](../prototype/standalone-checks.md) · 17 сценариев и 5 дополнительных упражнений. Самопроверка перед независимой оценкой.
 

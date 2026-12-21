@@ -1,7 +1,7 @@
 """TICKS-04. Re-evaluate constant-entry closed positions against a checked tick window."""
 from collections import Counter
 from dataclasses import dataclass
-from decimal import Decimal as D
+from decimal import Decimal as D, InvalidOperation
 
 from metric_boundaries import PriceMark, excursions
 from stage_report import check
@@ -33,7 +33,14 @@ class Position:
             check(self.open_after <= self.close_after, "Reversed executions")
 
 
-def evaluate(position, symbol, state, *, checked):
+def quote_value(raw):
+    try:
+        return D(raw)
+    except (InvalidOperation, TypeError):
+        return D("NaN")
+
+
+def evaluate(position, symbol, state, *, checked, include_ticks=False):
     """Report only the proven prefix as complete. Never interpolate a contested group."""
     p = position
     check(symbol == p.symbol, "Foreign tick stream")
@@ -64,7 +71,8 @@ def evaluate(position, symbol, state, *, checked):
         for ordinal, row in enumerate(rows):
             if ordinal < (low or 0) or high is not None and ordinal >= high:
                 continue
-            marks.append(PriceMark(ms, D(row[1]), D(row[2]), p.point, int(row[4])))
+            bid, ask = map(quote_value, row[1:3])
+            marks.append(PriceMark(ms, bid, ask, p.point, int(row[4])))
             ordinals.append(ordinal)
 
     # A proven close before the first tick of a millisecond needs no data at that stamp.
@@ -95,6 +103,8 @@ def evaluate(position, symbol, state, *, checked):
             for extreme in result[field].values():
                 idx = extreme["index"]
                 extreme["ordinal"] = None if idx is None else ordinals[idx]
+    if include_ticks:
+        result["ticks"] = list(zip(marks, ordinals))
     return dict(key=p.key, symbol=p.symbol, side=p.side, quality=quality, reason=reason,
                 disputed_ms=disputes, partial_ms=gaps, ambiguous_ms=ambiguous,
                 observed_ticks=len(marks), **result)

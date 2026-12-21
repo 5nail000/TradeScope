@@ -59,14 +59,14 @@ def compare(model, plan, metadata, target, magic):
     return dict(target=asdict(target), magic=magic, windows=windows)
 
 
-def study():
-    """Rebuild LAT-01 controls as v2 orders, then recover intervals from the import."""
+def sample(scenarios):
+    """Rebuild LAT-01 controls as synthetic v2 orders and fixed plans."""
     start = 1704099600000  # 2024-01-01 09:00 on the synthetic calendar
-    data = dict(profile=PROFILE, server="Tickmill-Demo", currency="USD", build=0,
+    data = dict(synthetic=True, profile=PROFILE, server="Tickmill-Demo", currency="USD", build=0,
                 captured="2024-01-05T00:00:00+00:00", positions=[], balance=100,
                 equity=100, credit=0, deals=[], order_rows=[])
     studies = {}
-    for day, scenario in enumerate(("shift", "isolated", "partial", "unknown")):
+    for day, scenario in enumerate(scenarios):
         magic = str(101+day)
         target = Cohort()
         plan, metadata, pings = [], {}, set()
@@ -97,6 +97,12 @@ def study():
         studies[scenario] = (target, magic, plan, metadata, pings)
     data["deals"].append(dict(data["deals"][0], type=2, ticket="90000", time_msc=start-1000, profit=100))
     data["orders"] = len(data["order_rows"])
+    return data, studies
+
+
+def project_study(data, studies):
+    if data.get("synthetic") is not True:
+        raise ValueError("Synthetic study only")
     model = project(data)
     model.update(synthetic=True, previewOrders=True, studies={})
     for name, (target, magic, plan, metadata, pings) in studies.items():
@@ -104,3 +110,7 @@ def study():
         result["ping_us"] = next(iter(pings)) if len(pings) == 1 else None
         model["studies"][name] = result
     return model
+
+
+def study():
+    return project_study(*sample(("shift", "isolated", "partial", "unknown")))

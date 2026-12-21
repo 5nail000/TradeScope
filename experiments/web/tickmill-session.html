@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeScope · Tickmill Demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e17;color:#d8e4f6;font:14px/1.45 "Segoe UI",sans-serif;height:100dvh;display:flex;flex-direction:column}
+header{padding:8px 14px;display:flex;align-items:center;gap:12px;background:#152236;border-bottom:1px solid #314668;flex-wrap:wrap}
+#state{flex:1;min-width:160px}
+header[data-status=stale],header[data-status=review],header[data-status=stopped]{color:#ffce7a}
+header[data-observer=unstable],header[data-observer=stopped],header[data-observer=disconnected],header[data-timing=clock]{color:#ffce7a}
+header[data-timing=due] #state{border-left:3px solid #ffce7a;padding-left:9px}
+button{font:inherit;color:inherit;padding:4px 9px;background:#233858;border:1px solid #52739b;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+iframe{flex:1;border:0;width:100%;min-height:0}
+</style>
+<header><span id="state" role="status"></span><button id="apply" hidden></button><button id="lang">EN</button></header>
+<iframe title="TradeScope" id="tickmill-viewer"></iframe>
+<script>
+'use strict';
+(()=>{
+  const frame=document.querySelector('iframe'),bar=document.querySelector('header');
+  const state=document.getElementById('state'),apply=document.getElementById('apply'),lang=document.getElementById('lang');
+  const token=location.hash.slice(1);
+  history.replaceState(null,'','/');
+  let en=false,version='',pending='',status='waiting',ready=false,loaded=false;
+  let observer='';
+  const signals={
+    updated:['Сборщик записал снимок','Collector saved snapshot'],
+    unchanged:['Проверено без изменений','Checked without changes'],
+    disconnected:['Нет связи MT5 с брокером. Показан прежний снимок. Проверено','MT5 disconnected from broker. Previous snapshot retained. Checked'],
+    resumed:['Связь MT5 восстановлена. История перечитана','MT5 connection restored. History reread'],
+    unstable:['Данные не согласованы','Inconsistent reading'],
+    stopped:['Сборщик остановлен','Collector stopped']
+  };
+  const messages={
+    waiting:['Ожидание локальной выгрузки','Waiting for local export'],
+    ready:['Автообновление из файла','Watching local file'],
+    review:['Выгрузка требует сверки · сохранён предыдущий итог','Review required · previous totals retained'],
+    stale:['Выгрузка недоступна или не прошла проверку','Export unavailable or failed validation'],
+    offline:['Локальный просмотр недоступен · повторяем подключение','Viewer unavailable · reconnecting'],
+    stopped:['Сеанс недоступен. Запустите локальный просмотр заново.','Session unavailable. Start the local viewer again.']
+  };
+  const t=(ru,english)=>en?english:ru;
+  function show(){
+    const doc=frame.contentDocument;
+    const busy=loaded&&!!doc.querySelector('dialog[open],input:focus,select:focus,textarea:focus');
+    const reading=loaded&&(!doc.querySelector('nav [data-v="home"][aria-current="page"]')||
+      !!doc.querySelector('details[open]')||frame.contentWindow.scrollY>0||!!doc.getSelection()?.toString());
+    const available=!!pending&&['ready','review'].includes(status);
+    if(available&&!busy&&!reading&&ready&&!document.hidden)return replace();
+    bar.dataset.status=status;
+    const [signal,timing,...checked]=observer.split(' ');
+    bar.dataset.observer=signal;
+    bar.dataset.timing=timing||'';
+    const note=timing==='clock'?t(' · Проверьте часы устройства',' · Check the device clock'):
+      timing==='due'?t(' · Интервал прошёл, ждём результат следующего чтения',' · Interval elapsed, awaiting the next reading'):'';
+    state.textContent=messages[status][+en]+(observer?' · '+signals[signal][+en]+' '+checked.join(' ')+' UTC'+note:'')+
+      (available&&busy?t(' · Закончите редактирование или закройте карточку',' · Finish editing or close the dialog'):'');
+    apply.hidden=!available;
+    apply.disabled=busy||!ready;
+    apply.textContent=t('Открыть обновление','Open update');
+    lang.textContent=en?'RU':'EN';
+    lang.disabled=busy;
+    document.documentElement.lang=en?'en':'ru';
+  }
+  function replace(){
+    if(!pending||!ready||frame.contentDocument.querySelector('dialog[open]'))return;
+    ready=false;
+    frame.onload=()=>{
+      ready=true;
+      loaded=true;
+      en=frame.contentDocument.documentElement.lang==='en';
+      new MutationObserver(()=>{
+        en=frame.contentDocument.documentElement.lang==='en';
+        show();
+      }).observe(frame.contentDocument.documentElement,{attributes:true,attributeFilter:['lang']});
+      show();
+    };
+    frame.srcdoc=pending;
+    pending='';
+  }
+  lang.onclick=()=>{
+    const toggle=frame.contentDocument.querySelector('[data-k=lang]');
+    if(toggle)toggle.click();
+    else {en=!en;show();}
+  };
+  apply.onclick=replace;
+  async function poll(){
+    if(!token){status='stopped';show();return;}
+    try{
+      const response=await fetch('/snapshot',{cache:'no-store',redirect:'error',credentials:'omit',
+        headers:{Authorization:'Bearer '+token,'X-Export-Version':version},signal:AbortSignal.timeout(10000)});
+      if([401,403].includes(response.status)){status='stopped';observer='';show();return;}
+      if(!response.ok)throw Error();
+      const next=response.headers.get('X-Export-State');
+      if(!Object.hasOwn(messages,next))throw Error();
+      if(response.status===200){
+        pending=await response.text();
+        version=response.headers.get('X-Export-Version');
+      }
+      status=next;
+      observer=response.headers.get('X-Observer')||'';
+    }catch{status='offline';observer='';}
+    show();
+    setTimeout(poll,2000);
+  }
+  ready=true;
+  show();
+  poll();
+})();
+</script>
+</html>

@@ -55,7 +55,7 @@ def excursions(marks, side, entry, *, stop=None, ordered=True, covered=True):
         if m.ms<last:
             raise ValueError("Out of order")
         last = m.ms
-        if m.bid<=0 or m.ask<m.bid:
+        if not m.bid.is_finite() or not m.ask.is_finite() or m.bid<=0 or m.ask<m.bid:
             gaps.append((index,m.ms,m.flags,"no_quote"))
             continue
         price = m.bid if sign==1 else m.ask

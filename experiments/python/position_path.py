@@ -29,7 +29,8 @@ def evaluate(marks, *, closed, complete=True, ordered=True):
                   observed_low=min(values,default=None), observed_high=max(values,default=None))
     fields = ("loss_ms","profit_ms","flat_ms","loss_fraction","longest_loss_ms","first_recovery_ms",
               "recovered","below_peak_ms","crossings","loss_usd","peak_usd","drawdown_usd",
-              "peak_to_close_ms","low_to_close_ms","capture","giveback_usd","low_before_peak")
+              "peak_to_close_ms","low_to_close_ms","capture","giveback_usd","low_before_peak",
+              "first_recovery_index","peak_index","low_index","longest_start_index","longest_end_index")
     result.update(dict.fromkeys(fields))
     if not complete or not ordered or len(values)!=len(marks):
         return dict(result, quality="ambiguous" if not ordered else "partial")
@@ -56,25 +57,36 @@ def evaluate(marks, *, closed, complete=True, ordered=True):
         if value < 0:
             loss += dt
             if start is None:
-                start = point.ms
+                start = i
         else:
             if value > 0:
                 profit += dt
             else:
                 flat += dt
             if start is not None:
-                length = point.ms-start
-                longest = max(longest,length)
+                length = point.ms-marks[start].ms
+                # Keep the first episode on a tie, including a genuine zero-duration episode.
+                if length > longest or result["longest_start_index"] is None:
+                    longest = length
+                    result.update(longest_start_index=start, longest_end_index=i)
                 if recovery is None:
                     recovery = length
+                    result["first_recovery_index"] = i
                 count += 1
                 start = None
     if start is not None:
-        longest = max(longest,marks[-1].ms-start)
+        length = marks[-1].ms-marks[start].ms
+        if length > longest or result["longest_start_index"] is None:
+            longest = length
+            result.update(longest_start_index=start, longest_end_index=None)
     result.update(quality="complete", loss_ms=loss, profit_ms=profit, flat_ms=flat,
                   loss_fraction=D(loss)/duration if duration else None, longest_loss_ms=longest,
                   first_recovery_ms=recovery, recovered=count, below_peak_ms=underwater, crossings=crossings,
                   loss_usd=-low,peak_usd=peak,drawdown_usd=drawdown)
+    if low_ms is not None:
+        result["low_index"] = low_index
+    if peak_ms is not None:
+        result["peak_index"] = peak_index
     if low_ms is not None and peak_ms is not None:
         result["low_before_peak"] = low_index < peak_index
     if closed:

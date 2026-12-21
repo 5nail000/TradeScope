@@ -36,6 +36,20 @@ async function run(){
     assert.match(await text('.shift-facts'),/3,2 мс/);
     assert.equal(await page.locator('tbody tr').count(),20);
     assert.deepEqual(await page.locator('.shift-windows strong').allTextContents(),['45 мс','980 мс','980 мс']);
+    assert.match(await text('.window-compare'),/\+100 п\.п\./);
+    assert.deepEqual(await page.locator('.window-compare .quantiles .window-line>span:last-child').allTextContents(),Array(4).fill('+935 мс'));
+    await click('windowOrders','base.all');
+    assert.match(await text('.book .heading'),/База/);
+    assert.equal(await page.locator('tbody tr').count(),20);
+    assert.match(await text('.shift-result'),/\+935 мс/);
+    await click('position','1');
+    assert.equal(await focus(),'1');
+    await click('close');
+    await click('windowOrders','current.500');
+    assert.match(await text('.book .heading'),/Окно 2 · ≥ 500 мс/);
+    assert.equal(await page.locator('tbody tr').count(),20);
+    await page.locator('.book [data-k=windowOrders]').click();
+    assert.doesNotMatch(await text('.book .heading'),/≥/);
     if(preview)await page.screenshot({path:path.join(dir,'shift.png')});
     await click('block','0');
     assert.match(await text('.shift-result'),/База/);
@@ -49,6 +63,10 @@ async function run(){
     assert.equal(await page.locator('.shift-windows button').count(),4);
     assert.match(await text('.shift-result'),/Сдвига нет/);
     assert.match(await text('.shift-facts'),/1\/20 · 5/);
+    assert.match(await text('.window-compare'),/\+5 п\.п\./);
+    await click('windowOrders','current.1000');
+    assert.equal(await page.locator('tbody tr').count(),1);
+    assert.equal(await text('tbody .rowOpen'),'#1040');
     await page.locator('.spikes button').click();
     assert.equal(await focus(),'1040');
     await click('close');
@@ -61,6 +79,10 @@ async function run(){
     assert.match(await text('.shift-result'),/Окно неполное/);
     assert.match(await text('.shift-facts'),/19\/20/);
     assert.match(await text('.excluded'),/другой метод/);
+    assert.equal(await page.locator('.window-compare .quantiles .window-line>span:last-child').filter({hasText:'N/A'}).count(),4);
+    await click('windowOrders','current.excluded');
+    assert.equal(await page.locator('tbody tr').count(),1);
+    assert.match(await text('tbody'),/другой метод/);
     await page.locator('.excluded button').click();
     assert.equal(await focus(),'2060');
     await click('close');
@@ -72,6 +94,10 @@ async function run(){
     await click('theme');
     await page.setViewportSize({width:360,height:800});
     assert.match(await text('.shift-result'),/unavailable/);
+    await click('windowOrders','base.excluded');
+    assert.equal(await page.locator('tbody tr').count(),20);
+    assert.match(await text('tbody'),/version, SET, session/);
+    assert.ok(await fit());
     for(const key of ['shift','partial','unknown','isolated']){
       await click('series',key);
       assert.ok(await fit(),key);

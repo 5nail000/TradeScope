@@ -122,6 +122,23 @@ $ErrorActionPreference='Stop'
         self.assertEqual(proc.returncode, 0)
         self.assertEqual(before, self.snapshot())
 
+    def test_close_retries_same_process_and_checks_path_again(self):
+        stub = """
+$proc=[pscustomobject]@{HasExited=$false;Path=(Join-Path $root 'terminal64.exe');Calls=0}
+$proc | Add-Member ScriptMethod Refresh {}
+$proc | Add-Member ScriptMethod CloseMainWindow { $this.Calls++; return $true }
+$proc | Add-Member ScriptMethod WaitForExit {
+    if ($wrong) { $this.Path='other' }
+    if (!$stuck -and $this.Calls -eq 2) { $this.HasExited=$true }
+    return $this.HasExited
+}
+$launch=@{Root=$root;Process=$proc;Guard=@{Handles=@()};Profile='invalid'}
+try { Close-BenchLaunch $launch } finally { Write-Output "calls=$($proc.Calls)" }
+"""
+        self.assertIn("calls=2", self.invoke(stub, "Wrong profile"))
+        self.assertIn("calls=1", self.invoke("$wrong=$true\n"+stub, "Check test window B"))
+        self.assertIn("calls=3", self.invoke("$stuck=$true\n"+stub, "Check test window B"))
+
     def test_malformed_or_ambiguous_chart_blocks_launch(self):
         for body in (CHART.replace("name=WarmReplay", "name=Other"),
                      CHART.replace("Experts\\", "..\\"),

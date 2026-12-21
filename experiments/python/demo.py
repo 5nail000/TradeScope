@@ -10,13 +10,22 @@ import time
 from evidence import latency_report, journal_counts
 
 
+class InvestorOffline(SystemExit):
+    """The same read-only demo is still identifiable but the broker link is down."""
+
+
 def confirm(mt, root, server, login):
     t, a = mt.terminal_info(), mt.account_info()
-    if not (t and a and t.connected and Path(t.data_path).samefile(root)
+    if not (t and a and Path(t.data_path).samefile(root)
             and Path(t.path).samefile(root) and a.login == login and a.server == server
             and a.trade_mode == mt.ACCOUNT_TRADE_MODE_DEMO
             and a.margin_mode == mt.ACCOUNT_MARGIN_MODE_RETAIL_HEDGING):
         raise SystemExit("Stopped: wrong instance, server, account, mode or connectivity")
+    if not t.connected:
+        if (not t.trade_allowed and not a.trade_allowed and server == "Tickmill-Demo"
+                and a.currency == "USD" and a.currency_digits == 2):
+            raise InvestorOffline("Stopped: demo connectivity lost")
+        raise SystemExit("Stopped: unexpected permissions or connectivity")
     return t, a
 
 

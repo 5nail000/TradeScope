@@ -1,9 +1,9 @@
 """HISTORY-07. Link archived MT5 orders to their fills in one isolated demo snapshot."""
 from collections import defaultdict
 from decimal import Decimal
-import re
 
 from position_replay import Deal, Order, execution
+from protocol_lab import uint
 
 PROFILE = "tickmill-demo-history-v2"
 ORDER_FIELDS = ("ticket symbol type state reason magic position_id position_by_id "
@@ -13,8 +13,7 @@ SIDE = {0: "BUY", 1: "SELL"}
 
 
 def identifier(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,20}", value):
-        raise ValueError("Malformed order identifier")
+    uint(value)
     return value
 
 
@@ -92,8 +91,62 @@ def timing_snapshot(data, deals):
         if not isinstance(row, dict) or not set(ORDER_FIELDS).issubset(row):
             raise ValueError("Incomplete order row")
         key = identifier(row["ticket"])
+        for field in ("position_id", "position_by_id", "magic"):
+            identifier(row[field])
         if key == "0" or unique.setdefault(key, row) != row:
             raise ValueError("Conflicting order ticket")
     if len(unique) != data["orders"] or not by_order.keys() <= unique.keys():
         raise ValueError("Missing linked orders or order count mismatch")
-    return {key: inspect_order(unique[key], by_order.get(key, ())) for key in sorted(unique, key=int)}
+    timing = {}
+    for key in sorted(unique, key=int):
+        fills = by_order.get(key, ())
+        row = timing[key] = inspect_order(unique[key], fills)
+        verify_intervals(unique[key], fills, row)
+    return timing
+
+
+def verify_intervals(order, fills, result):
+    """Check measured endpoints directly against the source milliseconds."""
+    observed = result["quality"] == "observed"
+    first = full = span = done = None
+    if observed or result["quality"] == "missing_volume":
+        setup = order["time_setup_msc"]
+        done = order["time_done_msc"] - setup
+        if observed and fills:
+            times = [d["time_msc"] for d in fills]
+            first = min(times) - setup
+            if order["state"] == 4:
+                full = max(times) - setup
+            if len(times) > 1:
+                span = max(times) - min(times)
+    actual = tuple(result[field] for field in ("first_ms", "full_ms", "span_ms", "done_ms"))
+    if result["fills"] != len(fills) or actual != (first, full, span, done):
+        raise ValueError("Order interval mismatch")
+
+
+def coverage(model):
+    """Whole export only. An order reference in v1 is not an order record."""
+    counts = defaultdict(int)
+    for row in model["rows"]:
+        counts[row[2]] += 1
+    unlinked = counts.pop("0", 0)
+    total = model["orders"]
+    gap = total - len(counts) if type(total) is int and total >= len(counts) else None
+    summary = dict(orders=total, linked=len(counts), unlinkedFills=unlinked,
+                   multiple=sum(n > 1 for n in counts.values()), difference=gap, measured=None)
+    if "timing" not in model:
+        return summary
+    timing = model["timing"]
+    if (unlinked or len(timing) != total or not counts.keys() <= timing.keys()
+            or any(r["fills"] != counts.get(k, 0) for k, r in timing.items())):
+        raise ValueError("Order coverage mismatch")
+    fields = ("first_ms", "full_ms", "span_ms", "done_ms")
+    summary["measured"] = {k: sum(row[k] is not None for row in timing.values()) for k in fields}
+    summary["undated"] = sum(row["setup"] is None for row in timing.values())
+    # Partial cancellations have fills. Do not put them in the count gap.
+    statuses = {status: 0 for status in (*STATUS.values(), "other")}
+    for row in timing.values():
+        if not row["fills"]:
+            statuses[row["status"]] += 1
+    summary["withoutFills"] = statuses
+    return summary

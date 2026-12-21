@@ -7,6 +7,7 @@
 | ID версии | Единица и направление | Уровень и охват | Проверка |
 |---|---|---|---|
 | posted-usd-v2 | USD, плюс — прибыль | Проведённые компоненты с учётом отмен, начислений и возмещений | [Денежная модель](financial-model.md) · [POST-02](../research/archive-results.md) |
+| booked-decline-v1 | USD, снижение отрицательно | Накопленные проводки на границах миллисекунд MT5 | [Денежная модель](financial-model.md#booked-decline) · [HISTORY-72](../research/history-booked-decline-results.md) |
 | account-drawdown-v1 | Валюта счёта, падение положительное | Balance и Equity до и после поправки на потоки | [Период](financial-model.md) |
 | period-value-v1 | Валюта счёта, плюс — рост | Проведённое и изменение открытой оценки в периоде | [День](financial-model.md) |
 | LAB-linear-v1 | Валюта прибыли и USD | Открытый линейный остаток с подтверждёнными входами | [Деньги](../research/money-results.md) |
@@ -41,6 +42,7 @@
 | MET-DASH-003 | Расхождение с Equity | period-value-v1 | [TEST-DASH-001](../specification/20-traceability.md#test-dash-001) |
 | MET-DASH-004 | Совокупный вклад за период | period-value-v1 | [TEST-DASH-001](../specification/20-traceability.md#test-dash-001) |
 | MET-DASH-005 | Денежные просадки Balance и Equity | account-drawdown-v1 | [TEST-DASH-001](../specification/20-traceability.md#test-dash-001) |
+| MET-DASH-006 | Наблюдаемое снижение по проводкам | booked-decline-v1 | [TEST-DASH-001](../specification/20-traceability.md#test-dash-001) |
 | MET-POS-001 | Валовая оценка остатка | LAB-linear-v1 | [TEST-POS-001](../specification/20-traceability.md#test-pos-001) |
 | MET-POS-002 | Проведённое и открытое за жизнь позиции | position-path-v1 | [TEST-POS-001](../specification/20-traceability.md#test-pos-001) |
 | MET-MAE-001 | MAE в цене и пунктах | excursion-v2 | [TEST-MAE-001](../specification/20-traceability.md#test-mae-001) |

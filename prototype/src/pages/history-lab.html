@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TradeScope · DEMO / SYNTHETIC DATA</title>
+<style>
+:root{color-scheme:dark;--bg:#090e17;--card:#111b2b;--line:#29384f;--ink:#edf4ff;--muted:#abbcd3;--blue:#88b4ff;--green:#56dfb9;--red:#ff96a4;--amber:#ffd183}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f6fb;--card:#fff;--line:#d1ddea;--ink:#122039;--muted:#475e79;--blue:#235ab8;--green:#007558;--red:#ac3249;--amber:#935500}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main{max-width:1060px;padding:28px 36px 44px;margin:auto}
+header,.brand,nav,.top,.result{display:flex;align-items:center;gap:12px}
+header,.top{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:20px}
+.brand{font-size:21px;font-weight:650;letter-spacing:-.6px}
+.brand svg{color:var(--blue);width:32px}
+button{cursor:pointer;background:var(--card);color:var(--ink);font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:7px 13px}
+button:hover,a:hover{border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.intro{margin:36px 0 26px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,4vw,42px);font-weight:630;letter-spacing:-1.2px;line-height:1.2;margin:7px 0 12px}
+p,footer{color:var(--muted)}
+.intro p{max-width:720px}
+.eyebrow,.top{font-size:12px;font-weight:650;letter-spacing:1.15px}
+.eyebrow{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+a.response{grid-column:1/-1}
+a{display:flex;flex-direction:column;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:16px;padding:21px 24px 23px;background:var(--card)}
+.top{color:var(--accent);text-transform:uppercase}
+.top b{font-size:24px;line-height:1}
+h2{font-weight:600;font-size:23px;line-height:1.25;margin:12px 0 7px;letter-spacing:-.45px}
+a p{font-size:15px;margin-bottom:22px}
+.result{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap;gap:3px 12px}
+.result strong{font-size:23px;color:var(--accent);letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.result span{color:var(--muted);font-size:14px}
+footer{font-size:13px;margin-top:24px}
+html[lang=ru] [lang=en],html[lang=en] [lang=ru]{display:none}
+@media(max-width:760px){
+main{padding:18px 16px 26px}.grid{grid-template-columns:1fr}.intro{margin:24px 0 20px}
+.brand{gap:6px;font-size:18px}.brand svg{width:25px}nav{gap:6px}button{padding:7px 10px}a{padding:16px 18px}h2{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="M22 22l8 8M8 17l5-6 4 4 4-5"/></svg>TradeScope</div>
+<nav><button id="language">EN</button><button id="theme">Светлая</button></nav>
+</header>
+<section class="intro">
+<div class="eyebrow">DEMO / SYNTHETIC DATA</div>
+<h1><span lang="ru">Разбор торгового дня</span><span lang="en">Trading day review</span></h1>
+<p lang="ru">Пять независимых учебных примера. Начните с результата дня или откройте нужную проверку. Все данные синтетические.</p>
+<p lang="en">Five independent examples with synthetic data. Start with the daily result or open a specific review.</p>
+</section>
+<div class="grid">
+<a href="day.html" style="--accent:var(--green)">
+<div class="top"><span lang="ru">01 · Сводка</span><span lang="en">01 · Overview</span><b>→</b></div>
+<h2 lang="ru">Что принесло прибыль?</h2><h2 lang="en">What drove the result?</h2>
+<p lang="ru">Сравните две сводки за 2 января. Проследите, как исправление комиссии повлияло на вклад и просадку.</p>
+<p lang="en">Compare two January 2 overviews. Trace how a commission correction changed contribution and drawdown.</p>
+<div class="result"><strong lang="ru">+7,50 USD</strong><strong lang="en">+7.50 USD</strong><span lang="ru">исходный вклад по счёту</span><span lang="en">original account contribution</span></div>
+</a>
+<a href="risk.html" style="--accent:var(--red)">
+<div class="top"><span lang="ru">02 · Риск позиций</span><span lang="en">02 · Position risk</span><b>→</b></div>
+<h2 lang="ru">Какой убыток был до закрытия?</h2><h2 lang="en">How deep was the loss before close?</h2>
+<p lang="ru">Откройте прибыльную SELL #212. Сравните её минимум и время в убытке с позицией #101.</p>
+<p lang="en">Open profitable SELL #212. Compare its low and time in loss with position #101.</p>
+<div class="result"><strong>−240 USD</strong><span lang="ru">минимум при итоге +12 USD</span><span lang="en">low before closing at +12 USD</span></div>
+</a>
+<a href="execution.html" style="--accent:var(--amber)">
+<div class="top"><span lang="ru">03 · Исполнение</span><span lang="en">03 · Execution</span><b>→</b></div>
+<h2 lang="ru">Какие входы замедлились?</h2><h2 lang="en">Which entries slowed down?</h2>
+<p lang="ru">Выберите задержки от 500 мс. Проверьте спред и движение Ask у ордеров #21 и #41.</p>
+<p lang="en">Select delays of 500 ms or more. Compare spreads and Ask movements for orders #21 and #41.</p>
+<div class="result"><strong>40 / 60</strong><span lang="ru">входов с задержкой 980 мс</span><span lang="en">entries with a 980 ms delay</span></div>
+</a>
+<a href="stops.html" style="--accent:var(--blue)">
+<div class="top"><span lang="ru">04 · Пробой уровня</span><span lang="en">04 · Stop crossing</span><b>→</b></div>
+<h2 lang="ru">Что произошло после пробоя?</h2><h2 lang="en">What happened after crossing?</h2>
+<p lang="ru">Сравните Ask и Bid у Buy Stop и Sell Stop. Проверьте, почему для трёх ордеров нет оценки.</p>
+<p lang="en">Compare Ask and Bid for Buy Stop and Sell Stop. See why three orders have no estimate.</p>
+<div class="result"><strong lang="ru">80 мс</strong><strong lang="en">80 ms</strong><span lang="ru">после часа ожидания у #501</span><span lang="en">after an hour of waiting for #501</span></div>
+</a>
+<a href="response.html" class="response" style="--accent:var(--blue)">
+<div class="top"><span lang="ru">05 · Время ответа</span><span lang="en">05 · Response time</span><b>→</b></div>
+<h2 lang="ru">Почему советник ждал больше секунды?</h2><h2 lang="en">Why did the EA wait over a second?</h2>
+<p lang="ru">Сравните регистрацию и исполнение с запросом и ответом. Проверьте, что меняется при задержке доставки аналитики.</p>
+<p lang="en">Compare setup to fill with request to reply. Check what changes when analytics arrive late.</p>
+<div class="result"><strong lang="ru">5 мс</strong><strong lang="en">5 ms</strong><span lang="ru">по истории при ответе через 1025 мс у #2</span><span lang="en">in history with a 1025 ms response for #2</span></div>
+</a>
+</div>
+<footer lang="ru">Работает без сети и терминала. Числа приведены для исходного выбора. В дневной сводке можно сбросить сохранённые фильтры.</footer>
+<footer lang="en">Works offline without a terminal. Figures use the original selection. Reset saved filters in the daily overview if needed.</footer>
+</main>
+<script>
+const root=document.documentElement;
+let en=location.hash.startsWith('#en-'),light=location.hash.endsWith('-light');
+const language=document.getElementById('language'),theme=document.getElementById('theme');
+function sync(){
+  root.lang=en?'en':'ru';
+  root.dataset.theme=light?'light':'dark';
+  language.textContent=en?'RU':'EN';
+  theme.textContent=light?(en?'Dark':'Тёмная'):(en?'Light':'Светлая');
+  for(const link of document.links){
+    const file=link.getAttribute('href').split('#')[0];
+    link.setAttribute('href',file+'#'+root.lang+'-'+root.dataset.theme);
+  }
+}
+language.onclick=()=>{en=!en;sync();};
+theme.onclick=()=>{light=!light;sync();};
+sync();
+</script>
+</body>
+</html>

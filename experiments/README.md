@@ -1,5 +1,58 @@
 # Лаборатория TradeScope
 
+## HISTORY-90
+
+[Проверка точности](../docs/research/history-precision-results.md) · Из корня проекта выполните `python experiments/python/tickmill_precision.py` для v2 или добавьте `--v1` для самостоятельной проверки v1. Команда читает выгрузку и опубликованную версию SQLite, показывает только счётчики. Сводка offCentGrid считает исходные значения с долями цента. В outsideVolumeFormat отдельно учитываются исполнения, открытые позиции, начальные и оставшиеся объёмы ордеров. Для v1 строки ордеров отсутствуют.
+
+С флагом `--require-exact` код 2 означает, что требуется разбор точности до приведения к выбранным форматам. Код 1 означает ошибку сверки или чтения. Без флага успешная сверка возвращает 0 и сохраняет признак requiresReview в выводе. При ненулевых счётчиках не округляйте исходный файл вручную. Согласованность итогов проверяется отдельно.
+
+## HISTORY-88
+
+[Непрерывное наблюдение](../docs/research/history-observer-recovery-results.md) · В обычной сессии Windows откройте [watch-tickmill.cmd](watch-tickmill.cmd). Нужны единственная выделенная копия H в лаборатории, сохранённый локальный инвесторский доступ и свободный порт 18765. Если H уже запущен, скрипт остановится до подключения. Запуск не закрывает другие процессы.
+
+После проверки счёта в отдельном окне стартует просмотр на 127.0.0.1. Сборщик делает паузу 60 с после обработки. При потере связи в уже проверенном сеансе остаётся последний снимок. При возврате связи заново сверяются полные данные. Если невозможно подтвердить терминал, счёт или права, сбор прекращается. Режим запуска — `--saved-investor --interval 60 --resume --viewer`. Без --resume сохраняется остановка при разрыве.
+
+Ctrl+C в окне сборщика останавливает чтение. Просмотрщик останавливается отдельно тем же сочетанием. После восьми часов для нового сеанса просмотра перезапустите только `python experiments/python/tickmill_session.py --orders` из корня проекта. Закрытие вкладки не останавливает сбор. Сам терминал остаётся открыт. Автозапуск и служба не устанавливаются.
+
+## HISTORY-87
+
+[Результат на демосчёте](../docs/research/history-observer-live-results.md) · Для трёх чтений выделенного H закройте эту копию перед запуском и откройте [observe-tickmill.cmd](observe-tickmill.cmd) в своей сессии Windows. Нужен ранее сохранённый инвесторский доступ. Скрипт использует --saved-investor --interval 20 --cycles 3. Пауза начинается после обработки версии. По окончании API отключается, HTML собирается и сверяется с SQLite. Закройте H, если больше не планируете пользоваться терминалом. Остановка наблюдения не закрывает сам терминал.
+
+Проверка без терминала из корня — `python experiments/python/tickmill_dashboard.py --orders --recent 3`. Число ограничивает количество последних сравнений в SQLite. Вывод содержит счётчики и признаки изменений без денежных сумм и идентификаторов сделок. Попытка без изменений может не создавать новую версию. Сверяйте статус сборщика отдельно.
+
+Для периодического чтения до Ctrl+C в интерактивной сессии используйте `.\.venv\Scripts\python.exe experiments/python/tickmill_capture.py "<путь к H>" --saved-investor --interval 60`. Для просмотра при работающем сборщике — `python experiments/python/tickmill_session.py --orders` в другой консоли. Это локальные процессы на время работы. Режим без --cycles не является установленной службой. Не запускайте второй сборщик для того же каталога.
+
+### Локальная запись инвесторского доступа
+
+Для первоначальной записи в собственном профиле требуется Windows и Python 3.13+. Выполните `.\.venv\Scripts\python.exe experiments/python/tickmill_capture.py "<путь к H>" --save-investor` и введите только инвесторский пароль Tickmill-Demo в защищённой консоли. Эта команда записывает или заменяет локальный файл, не запускает MT5 и не проверяет пароль у брокера. Сбор без --saved-investor по-прежнему запрашивает пароль вручную.
+
+Тестовый пароль хранится **без шифрования** в `private/tickmill/credentials/investor.json`. Весь каталог private исключён из Git. Любой с правом чтения файла видит пароль. Не пересылайте его, не включайте в снимки экрана и резервные копии общего доступа. Сборщик проверяет права Windows на каталог и файл, привязку к пути, исполняемому файлу, серверу и счёту. После обновления терминала нужна новая запись. Владелец рабочего каталога может иметь отдельное право чтения записи служебного пользователя. Для отключения сохранённого доступа владелец записи может удалить investor.json. Файл source.key привязывает историю, его сохраните.
+
+## HISTORY-85
+
+[Проверка двух снимков](../docs/research/history-pair-results.md) · Для разрешённого чтения инвесторской копии H закройте именно эту копию, затем запустите [capture-tickmill.cmd](capture-tickmill.cmd) двойным кликом. Нужны Windows, единственная выделенная H в TradeScopeLab_* в каталоге TEMP и пакет MetaTrader5 в окружении проекта .venv. Введите в консоль только инвесторский пароль Tickmill-Demo. Ввод скрыт. Вручную запускать терминал перед этим не требуется.
+
+Из корня проекта тот же сбор без автоматического открытия браузера можно выполнить командой `.\.venv\Scripts\python.exe experiments/python/tickmill_capture.py "<путь к H>" --pair`. Режимы --pair и --interval взаимоисключающие. После первой выгрузки сборщик ждёт 10 секунд. Каждая выгрузка проходит собственную проверку двумя чтениями. После сверки двух версий одного источника программа отключает API, собирает и проверяет локальный HTML. Закройте копию H после окончания. Если API сообщает о несовпадении режима, проверьте подключение, Hedging и права инвестора. Не переключайте сборщик на торговый доступ.
+
+Для готовой выгрузки v2 без запуска MT5 выполните из корня проекта по порядку
+
+```powershell
+python experiments/python/tickmill_dashboard.py --orders --coverage
+python experiments/python/tickmill_dashboard.py --orders
+python experiments/python/tickmill_dashboard.py --orders --check
+node prototype/tests/history-v2-browser.cjs
+```
+
+Запускайте браузерный тест с доступными Playwright и Edge при неизменной выгрузке. Для автономной проверки без личных данных используйте `node prototype/tests/history-v2-browser.cjs --fixture`. Если связь оборвалась после первого снимка, его можно проверить теми же командами. Сравнение Equity доступно при наличии двух сопоставимых версий. При сообщении Review required сначала разберите расхождения. Предыдущий опубликованный снимок не заменяется спорной версией.
+
+## PUB-02
+
+Из корня проекта запустите `python experiments/python/publication_process.py`. [Опыт с отдельными процессами](../docs/research/publication-process-results.md) использует временные SQLite в режимах DELETE и WAL. Сравниваются приём по заданному расписанию без фоновой нагрузки и при полном чтении и пересчёте синтетической истории. Один дочерний процесс намеренно завершается с кодом 23 после получения задания. Временные файлы удаляются после проверки. Регрессионный тест из experiments/python — `python -m unittest -v test_publication_lab`.
+
+## PUB-01
+
+Из experiments/python запустить `python -m unittest -v test_publication_lab`. [Пересчёт при поступлении исправления](../docs/research/publication-results.md) использует временную SQLite, отдельные подключения и синтетические входы DATA-01. Терминал и сетевой приёмник не нужны.
+
 [Протоколы](../docs/research/technical-experiments.md) · [Результаты](../docs/research/dialog-005-results.md)
 
 ## ADAPT-02
@@ -24,6 +77,110 @@ foreach ($file in 'test_adaptive_excursions.py','test_tick_excursions.py','test_
 ```
 
 Сбор уже выполнен через [run-adaptive.ps1](run-adaptive.ps1) в выделенной B, с проверкой [BENCH-01](#bench-01), отдельным пустым графиком и [чтением котировок](python/adaptive_capture.py). Сборщик предназначен только для этого демостенда и периода. При существующем архиве повторный запуск отклоняется. Для самостоятельного сравнения используются [расчёт](python/adaptive_excursions.py), [первый стенд](python/adaptive_report.py) и [упакованные цены](python/adaptive_packed.py).
+
+## HISTORY-35
+
+[Проверка](../docs/research/history-booked-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-day-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Day.html` остаётся вне Git. В дневном обзоре выберите OPEN-BUY. Раскройте «Состав проведённой суммы» и «Проводки выбора». Для комиссии на входе откройте #13020.
+
+## HISTORY-34
+
+[Проверка](../docs/research/history-overlap-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-day-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Day.html` остаётся вне Git. Создайте две группы, включающие LAB-BUY, выберите их и сравнение по группам. Раскройте строку пересечений. Контрольный снимок `private/order-demo/overlap.png` даёт `node prototype/tests/history-open-browser.cjs --preview`.
+
+## HISTORY-33
+
+[Проверка](../docs/research/history-preferences-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-day-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Day.html` остаётся вне Git. В дневной сводке поменяйте язык, период, фильтры и порядок сравнения. Перезагрузите страницу. Кнопка «Сбросить вид» возвращает исходный день снимка, тему и язык.
+
+## HISTORY-32
+
+[Проверка](../docs/research/history-summary-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-day-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Day.html` остаётся вне Git. В дневном обзоре откройте «Отчёт HTML» и выберите «Обобщённая сводка». Для контрольной копии `private/order-demo/TradeScope-Summary.html` выполните `node prototype/tests/history-report-browser.cjs --preview`.
+
+## HISTORY-31
+
+[Проверка](../docs/research/history-report-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-day-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Day.html` остаётся вне Git. Выберите символ OPEN-BUY и «Отчёт HTML». Для автономной проверки и получения примера `private/order-demo/TradeScope-Selection.html` выполните `node prototype/tests/history-report-browser.cjs --preview`. Содержимое примера синтетическое.
+
+## HISTORY-30
+
+[Проверка](../docs/research/history-day-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-day-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Day.html` остаётся вне Git. Сравните «Вчера» и «Сегодня» и нажмите на строку Balance и Equity. Предыдущий пример открытых позиций собирается своей командой.
+
+## HISTORY-29
+
+[Проверка](../docs/research/history-quality-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-open-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Open.html` остаётся вне Git. Выберите «Обзор» → «День» и раскройте три строки «Качество данных».
+
+## HISTORY-28
+
+[Проверка](../docs/research/history-comparison-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-open-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Open.html` остаётся вне Git. На странице «Обзор» выберите «День» и сравните «Проводки» и «Вклад». Группы создаются через «Имена и группы».
+
+## HISTORY-27
+
+[Проверка](../docs/research/history-contribution-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-open-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Open.html` остаётся вне Git. В «Обзоре» выберите «День», раскройте вклад и сравните #103 и #302.
+
+## HISTORY-26
+
+[Проверка](../docs/research/history-open-risk-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-open-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Open.html` остаётся вне Git. В «Обзоре» раскройте состав открытых позиций и выберите #305 для сверки.
+
+## HISTORY-25
+
+[Проверка](../docs/research/history-episode-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-open-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Open.html` остаётся вне Git. В «Сверке» раскройте Equity без ввода и вывода и выберите минимум.
+
+## HISTORY-24
+
+[Проверка](../docs/research/history-drawdown-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-open-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Open.html` остаётся вне Git. В разделе «Сверка» сравните исходную просадку и просадку без ввода и вывода в отдельном примере LAB-DD.
+
+## HISTORY-23
+
+[Проверка](../docs/research/history-period-check-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-open-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Open.html` остаётся вне Git. В обзоре выберите день и раскройте сверку счёта.
+
+## HISTORY-22
+
+[Проверка](../docs/research/history-floating-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-open-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Open.html` остаётся вне Git. Выберите «Обзор» → «День» → LAB-BUY.
+
+## HISTORY-21
+
+[Проверка](../docs/research/history-reconcile-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-open-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Open.html` остаётся вне Git. Сопоставьте #302 и #305.
+
+## HISTORY-20
+
+[Проверка](../docs/research/history-open-results.md) · синтетический срез без сети. Из корня с Playwright и Edge, при доступном Node.js и Python 3.14 выполните `node prototype/tests/history-open-browser.cjs --preview`. Файл `private/order-demo/TradeScope-Open.html` остаётся вне Git. Проверьте #301 и #304 на границе среза.
+
+## HISTORY-19
+
+[Риск прибыльных позиций](../docs/research/history-winners-results.md). Из корня выполнить `python -m unittest discover -s experiments/python -p test_history_money.py` и `node prototype/tests/history-money-browser.cjs --preview`. Нужны Python, Node.js, Playwright и Edge. Автономный пример `private/order-demo/TradeScope-Money.html` и четыре изображения содержат только синтетику. Без флага HTML остаётся в памяти.
+
+## HISTORY-18
+
+[Время в убытке и удержание прибыли](../docs/research/history-capture-results.md). Из корня выполнить `python -m unittest discover -s experiments/python -p test_history_money.py` и `node prototype/tests/history-money-browser.cjs --preview`. Нужны Python, Node.js, Playwright и Edge. Автономный пример `private/order-demo/TradeScope-Money.html` и четыре изображения содержат только синтетику. Без флага HTML остаётся в памяти.
+
+## HISTORY-17
+
+[Денежный путь закрытой позиции](../docs/research/history-money-results.md). Из корня выполнить `python -m unittest discover -s experiments/python -p test_history_money.py` и `node prototype/tests/history-money-browser.cjs --preview`. Нужны Python, Node.js, Playwright и Edge. Автономный пример `private/order-demo/TradeScope-Money.html` и четыре изображения содержат только синтетику. Без флага HTML остаётся в памяти.
+
+## HISTORY-16
+
+[Распределение MAE/MFE](../docs/research/history-ranges-results.md). Из корня выполнить `python -m unittest discover -s experiments/python -p test_history_excursions.py`, `node --test prototype/tests/history-excursions.test.cjs` и `node prototype/tests/history-ranges-browser.cjs --preview`. Нужны Python, Node.js, Playwright и Edge. В `private/order-demo/` создаются автономный `TradeScope-Ranges.html` и два изображения. Без флага проверка идёт в памяти. Используется только синтетика.
+
+## HISTORY-15
+
+[MAE/MFE закрытых позиций](../docs/research/history-excursions-results.md). Из корня запустить `python -m unittest discover -s experiments/python -p test_history_excursions.py` и `node prototype/tests/history-excursions-browser.cjs --preview`. Нужны Python, Node.js, Playwright и Edge. В `private/order-demo/` создаются автономный `TradeScope-Excursions.html` и два снимка экрана. Без флага проверка идёт в памяти. Все данные синтетические.
+
+## HISTORY-14
+
+[Входы и выходы в обзоре исполнения](../docs/research/history-legs-results.md). Запустить `node prototype/tests/history-overview-browser.cjs --preview`. В дополнение к HISTORY-13 создаются `private/order-demo/TradeScope-Coverage.html` и мобильный снимок второго примера. Нужны Python, Edge и Playwright. Только синтетика.
+
+## HISTORY-13
+
+[Исполнение в ежедневном обзоре](../docs/research/history-overview-results.md). Запустить `node prototype/tests/history-overview-browser.cjs --preview`. Требуются Python, Playwright и Edge. Сценарий сохраняет синтетический `private/order-demo/TradeScope-Overview.html` и два снимка экрана. Без флага HTML остаётся в памяти.
+
+## HISTORY-12
+
+[Цена первой сделки по окнам](../docs/research/history-prices-results.md). Из корня выполнить `python -m unittest discover -s experiments/python -p test_history_prices.py` и `node prototype/tests/history-prices-browser.cjs --preview`. Playwright и Edge сохранят синтетический `private/order-demo/TradeScope-ExecutionQuality.html` и два снимка экрана. Без флага HTML остаётся в памяти.
+
+## HISTORY-11
+
+[Задержка и спред](../docs/research/history-spreads-results.md). Из корня проекта выполнить `python -m unittest discover -s experiments/python -p test_history_spreads.py` и `node prototype/tests/history-spreads-browser.cjs --preview`. Нужны Playwright и Edge. Создаются `private/order-demo/TradeScope-Spreads.html` и два снимка экрана на синтетике. Без `--preview` проверка проходит в памяти.
+
+## HISTORY-10
+
+[Котировки и исполнения](../docs/research/history-quotes-results.md). Из корня проекта выполнить `python -m unittest discover -s experiments/python -p test_history_quotes.py` и `node prototype/tests/history-quotes-browser.cjs --preview`. Нужны Playwright и Edge. Сценарий сохраняет автономный пример `private/order-demo/TradeScope-Quotes.html` и два изображения. Без ключа `--preview` проверка идёт в памяти. Все данные синтетические.
 
 ## HISTORY-09
 
@@ -1145,3 +1302,154 @@ python experiments/python/split_report.py private/split private/load-split.tsv p
 ```
 
 Одна запись в секунду содержит порядковый номер, время от старта в мс и накопленное число тиков. В файл stage.tmp сначала записывается весь пакет. После закрытия файла сборщик публикует его через FileMove под именем pending_<номер>.txt. Отправитель идёт строго по номерам, проверяет точное подтверждение, затем переносит запись в ok_<номер>.txt. Файлы сохраняются для сверки. Стенд ограничен 900 сводками и одним heartbeat. Для нового запуска требуется пустая очередь. Перезапуск процесса с восстановлением очереди и миграция файлов на VPS здесь не проверяются.
+
+## HISTORY-36
+
+[Проверка](../docs/research/history-thresholds-results.md) · В карточке «До первого исполнения» нажмите на ненулевую долю. Для интервалов короче секунды от 500 мс выберите столбец 500–999 в распределении. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-overview-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-37
+
+[Проверка](../docs/research/history-profiles-results.md) · Раскройте «Задержки от 500 мс по Magic и инструментам» и выберите порог в строке. Кнопка «К обзору» возвращает исходный выбор. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-overview-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-38
+
+[Проверка](../docs/research/history-order-quotes-results.md) · Из списка от 500 мс откройте #41 и сравните с #21 на второй странице. Переключатель учебных котировок меняет цены и покрытие, сохраняя список. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-overview-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-39
+
+[Проверка](../docs/research/history-winner-overview-results.md) · В разделе «Прибыльные закрытия» нажмите на строку, чтобы увидеть минимум за всю жизнь. Кнопка «Все прибыльные» показывает рейтинг и причины пропусков. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-day-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-40
+
+[Проверка](../docs/research/history-loss-episodes-results.md) · В рейтинге прибыльных позиций выберите общее время в убытке или самый долгий эпизод. Нажмите на позицию и в разделе «Время и точки пути» перейдите к концу эпизода. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-money-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-41
+
+[Проверка](../docs/research/history-group-costs-results.md) · В диаграмме по Magic или группам выберите «Издержки». Раскройте столбец и позицию, чтобы увидеть комиссии, свопы и сборы по сделкам. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-open-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-42
+
+[Проверка](../docs/research/history-symbols-results.md) · В диаграмме выберите «Символы», раскройте инструмент и владельца. Кнопка «К сделкам» открывает проводки по обоим условиям. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-open-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-43
+
+[Проверка](../docs/research/history-daily-drawdown-results.md) · Откройте «Наблюдаемая просадка счёта» в дневной сводке и нажмите «Минимум» у Equity. Раскроется снимок на 11:59:57.250. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-day-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-44
+
+[Проверка](../docs/research/history-stops-results.md) · В карточке «Пробой уровня» сравните #501 и #502, затем откройте версию уровня у #504 и проверьте причины пропусков у #505–507. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-stops-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-45
+
+[Проверка](../docs/research/history-lab-results.md) · Выберите сводку дня, риск, исполнение или пробой. В каждом примере есть ссылка на каталог. Сверяйте числа на исходном выборе. Это независимые наборы данных. Сборка из корня `python experiments/python/history_lab.py` и сверка `python experiments/python/history_lab.py --check` на Python 3.14 используют только стандартную библиотеку. Откройте `prototype/dist/history-lab/index.html`. Для проверки с локальными Playwright, Edge и Node.js 26 запустите `node prototype/tests/history-lab-browser.cjs`. Генератор не принимает пути к входным данным.
+
+## HISTORY-46
+
+[Проверка](../docs/research/history-window-comparison-results.md) · В примере исполнения откройте «Разобрать окна». Под сводкой спреда выберите покрытие базы, долю окна от 500 мс или исключённые ордера при неполном окне. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-shift-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-47
+
+[Проверка](../docs/research/history-account-change-results.md) · На графике просадки раскройте «Состав снижения», нажмите на проводку #13020 и сверьте ордер #3020. В «Снимках счёта» откройте переходы #3 → #4 и #4 → #5. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-day-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-48
+
+[Проверка](../docs/research/history-response-results.md) · Откройте «Время ответа» из каталога. Сравните #2 в режимах «Только история», «Синхронно» и «Асинхронно». Затем выберите доставку 2 с и терминал B. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-lab-browser.cjs`. Предварительно соберите примеры из корня командой `python experiments/python/history_lab.py`.
+
+## HISTORY-49
+
+[Проверка](../docs/research/history-sources-results.md) · В примере «Сводка» раскройте «Состояние источников». Сравните отключение, отсутствие heartbeat и API у A и B. Затем проверьте остаточный разрыв в режиме «После сверки». Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-day-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-50
+
+[Проверка](../docs/research/history-levels-results.md) · В примере дня откройте прибыльную #103 и раскройте «Снимки SL и TP». Сравните с открытой #302. Нажмите на частичный выход для сверки объёма. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-day-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-51
+
+[Проверка](../docs/research/history-fill-quotes-results.md) · В «Качестве данных» раскройте «Котировки перед исполнением». Сравните #13010 и #13020. У #11032 нажмите «Открыть тик позиции». Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-day-browser.cjs`. Без флага предварительного просмотра используются только синтетические данные в памяти.
+
+## HISTORY-52
+
+[Проверка](../docs/research/history-assignments-results.md) · В «Сводке» раскройте «Версии и SET». Перенесите обе границы на 2 января 2024 00:00:05 LAB-UTC и добавьте редакцию. Сравните #103 с исходной записью. Из корня с локальными Playwright, Edge, Python 3.14 и Node.js 26 запустите `node prototype/tests/history-assignments-browser.cjs`. Предварительно соберите комплект командой `python experiments/python/history_lab.py`.
+
+## HISTORY-53
+
+[Проверка](../docs/research/history-archive-results.md) · Из корня выполните `python -m unittest discover -s experiments/python -p test_history_archive.py`, `python experiments/python/history_lab.py` и `node prototype/tests/history-lab-browser.cjs`. Нужны Python 3.14, Node.js 26, локальные Playwright и Edge. В сводке исходного дня раскройте «Состав проведённой суммы» и сравните семь проводок счёта с двумя по OPEN-BUY. При отсутствии покрытия новая сборка прерывается. Только встроенная синтетика.
+
+## HISTORY-54
+
+[Проверка](../docs/research/history-correction-results.md) · Выполните команды [HISTORY-53](#history-53). В `prototype/dist/history-lab/day.html` перейдите к исправленной редакции. Выберите LAB-BUY и откройте #13020 через «Правка комиссии». Сделка остаётся в остальных проводках счёта. Вернитесь к исходной редакции и сравните комиссии. Это статические синтетические страницы, редактировать историю MT5 через них невозможно.
+
+## HISTORY-55
+
+[Проверка](../docs/research/history-revision-reports-results.md) · Из корня выполните `python experiments/python/history_lab.py`, затем `node prototype/tests/history-revision-reports-browser.cjs`. Сценарий требует локальные Playwright и Edge. Восемь синтетических файлов создаются во временной папке и удаляются по завершении. Без отправки и без доступа к профилю владельца.
+
+## HISTORY-56
+
+[Проверка](../docs/research/history-period-archive-results.md) · Выполните команды [HISTORY-53](#history-53). За 1 января сверены 12 торговых строк, за оба дня 19. Сравните проведённую сумму в двух редакциях и проверьте отсутствие вклада при неизвестном начале.
+
+## HISTORY-57
+
+[Проверка](../docs/research/history-position-cutoff-results.md) · Из корня выполните `node --test prototype/tests/history-tools.test.cjs`, `python experiments/python/history_lab.py` и `node prototype/tests/history-lab-browser.cjs`. На срезе 1 января откройте #11031. В карточке #103 две сделки, в полной истории три. Для браузерного прогона нужны Playwright и Edge.
+
+## HISTORY-58
+
+[Проверка](../docs/research/history-period-path-results.md) · Повторите [команды проверки архива](#history-53). На срезе 1 января раскройте тики позиции #103 и сравните MFE на срезе с MFE за всю жизнь. Дневная карточка использует только два тика.
+
+## HISTORY-59
+
+[Проверка](../docs/research/history-period-money-results.md) · [Команды](../docs/tasks/TASK-176-history-period-money.md#проверки). Проверить минимум −25 USD, 2 899 мс убытка и переход от +10 USD на одном лоте к +4 USD проведённых и +6 USD на остатке. Сверить отличие от полной истории.
+
+## HISTORY-60
+
+[Проверка](../docs/research/history-inventory-risk-results.md) · [Команды](../docs/tasks/TASK-177-history-inventory-risk.md#проверки). В описи за 1 января проверить +6 USD, перейти к минимуму −25 USD и сменить фильтр с LAB-BUY на LAB-SELL. Пустой выбор скрывает предыдущий минимум.
+
+## HISTORY-61
+
+[Проверка](../docs/research/history-open-money-results.md) · [Команды](../docs/tasks/TASK-178-history-open-money.md#проверки). Проверить минимум SELL #301 на втором Ask 100,50, конфликт свопа #302 и в отдельном варианте #103 изменение с +10 до +9,50 USD в полночь с итогом +15,50 USD при закрытии.
+
+## HISTORY-62
+
+[Проверка](../docs/research/history-daily-swaps-results.md) · [Команды](../docs/tasks/TASK-179-history-daily-swaps.md#проверки). Открыть #401. Сверить +9,50 USD до и после частичного выхода, +8,60 после второго переноса и +14,60 после закрытия. Проверить исключение пути при неверной дневной разбивке.
+
+## HISTORY-83
+
+[Один сборщик на каталог](../docs/research/history-collector-lock-results.md) · Запускайте один экземпляр tickmill_capture.py для локальной истории v2. Если каталог занят, второй запуск завершится до запроса пароля и подключения. Остановите действующий цикл через Ctrl+C перед сменой режима. Файл history-v2.lock остаётся на месте, удалять его не требуется. Просмотр и проверка базы доступны во время сбора.
+
+## HISTORY-79
+
+[Сохранение версий без открытого просмотра](../docs/research/history-observer-archive-results.md) · При разовом и периодическом сборе отдельного демопрофиля v2 наблюдатель записывает версии в локальную history-v2.sqlite. Для последующего просмотра достаточно одного процесса tickmill_session.py --orders. После ошибки записи не удалять history-v2.json. При следующем запуске его повторный импорт предшествует следующему чтению. Для восстановления из уже записанной базы без запуска терминала используется `python experiments/python/tickmill_dashboard.py --orders --restore`. Если JSON новее базы после сбоя, сначала запустить обычную сборку с `--orders` без `--restore` и затем проверку с `--orders --check`.
+
+## HISTORY-74
+
+[Периодический сбор v2](../docs/research/history-demo-observer-results.md) · Только при отдельном поручении на чтение выделенной закрытой portable-копии H и с теми же проверками инвесторского Tickmill-Demo, что для одиночного снимка. Пример вызова из корня проекта в интерактивной консоли — `python experiments/python/tickmill_capture.py "<путь к H>" --interval 60`. Без параметра выполняется одно чтение. Секунды отсчитываются после завершения цикла. Для просмотра после первой успешной выгрузки в другой консоли выполнить `python experiments/python/tickmill_session.py --orders`. Закрыть процессы через Ctrl+C, после отключения API закрыть копию H.
+
+При потере подключения или смене прав сбор останавливается. При несогласованных данных остаётся предыдущий файл. Время последней проверки в UTC и время снимка могут различаться. Сохранять локальный source.key вместе с профилем. При утрате ключа или смене счёта для нового источника требуется отдельная история. Нельзя перепривязывать старую базу. Автозапуска нет.
+
+## HISTORY-71
+
+Из корня запустите `python experiments/python/tickmill_session.py`. Параметр `--orders` выбирает отдельный профиль v2. Команда запускает только локальный просмотр, сама открывает вкладку и раз в 5 секунд проверяет соответствующую выгрузку. Второй процесс с `--watch` не нужен. Для остановки нажмите Ctrl+C. После закрытия вкладки, её ручной перезагрузки или истечения восьми часов остановите процесс и запустите заново.
+
+Оставьте свободным порт 18765 на 127.0.0.1. Ссылка запуска содержит временный ключ во фрагменте и предназначена только для локальной вкладки. Не пересылайте её. Вкладка удаляет фрагмент из адресной строки. Самостоятельный HTML по-прежнему работает офлайн. Настройки файла и локального просмотра разделены браузером.
+
+В режиме просмотра запрос версии повторяется каждые две секунды. В начале обзора новый проверенный результат появляется автоматически. Для раскрытой детализации, прокрученного отчёта и других разделов доступна кнопка обновления. Закройте карточку или закончите редактирование перед переходом. [Проверка и ограничения](../docs/research/history-local-viewer-results.md).
+
+## HISTORY-65
+
+Из корня проекта, для одного источника в `private/tickmill`. При первом запуске сборка создаёт локальную `history.sqlite` рядом с `history.json`. Для отдельного профиля v2 добавьте `--orders` к каждой команде.
+
+| Команда | Результат |
+|---|---|
+| `python experiments/python/tickmill_dashboard.py` | Проверить выгрузку, сохранить срез, выпустить HTML из БД |
+| `python experiments/python/tickmill_dashboard.py --check` | Сравнить JSON, все страницы операций в БД и HTML без записи |
+| `python experiments/python/tickmill_dashboard.py --restore` | Восстановить страницу из последнего среза без JSON |
+| `python experiments/python/tickmill_dashboard.py --watch` | Следить за заменой файла раз в 5 секунд до Ctrl+C. После выпуска обновить вкладку браузера |
+
+Режим ожидания не запускает MT5. При недоступной или противоречивой выгрузке остаётся последняя рабочая страница с прежней датой. В [HISTORY-69](../docs/research/history-shared-days-results.md) повторно используются неизменившиеся дни одного источника. Для измерения объёма на синтетике запустите python experiments/python/tickmill_store_size.py. [Ограничения и объём хранения](../docs/research/history-local-store-results.md).
+
+## HISTORY-64
+
+Из корня запустите `python experiments/python/tickmill_dashboard.py` при наличии `private/tickmill/history.json`. Откройте `private/tickmill/TradeScope-Tickmill.html` локально. Проверка в Edge — `node prototype/tests/history-browser.cjs`. Для отдельного v2 используйте `--orders`. Сборка не запускает терминал. [Результат и ограничения](../docs/research/history-imported-day-results.md).
+
+## HISTORY-63
+
+[Проверка](../docs/research/history-swap-warning-results.md) · [Команды](../docs/tasks/TASK-180-history-swap-warning.md#проверки). Выбрать OPEN-BUY и проверить причину рядом со сверкой. Сменить выбор на OPEN-SELL и убедиться, что предупреждение исчезло.

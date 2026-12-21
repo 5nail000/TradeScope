@@ -196,9 +196,16 @@ function Close-BenchLaunch($Launch) {
     $root=$Launch.Root
     try {
         if ($proc -and !$proc.HasExited) {
-            $proc.Refresh()
-            if ($proc.Path -ne (Join-Path $root 'terminal64.exe') -or
-                !$proc.CloseMainWindow() -or !$proc.WaitForExit(20000)) { throw 'Check test window B' }
+            # A disconnected terminal can close a dialog first. Refresh the same process
+            # before retrying, while retaining the guard on all earlier programs.
+            for ($attempt=0;$attempt -lt 3 -and !$proc.HasExited;$attempt++) {
+                $proc.Refresh()
+                if ($proc.HasExited) { break }
+                if ($proc.Path -ne (Join-Path $root 'terminal64.exe')) { throw 'Check test window B' }
+                [void]$proc.CloseMainWindow()
+                if ($proc.WaitForExit(20000)) { break }
+            }
+            if (!$proc.HasExited) { throw 'Check test window B' }
         }
     } finally {
         foreach ($handle in $Launch.Guard.Handles) { $handle.Dispose() }

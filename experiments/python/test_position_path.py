@@ -62,6 +62,18 @@ class PathTests(unittest.TestCase):
         self.assertIsNone(r["loss_fraction"])
         self.assertEqual((r["capture"],r["state"],r["loss_ms"]),(0,"flat",0))
 
+    def test_longest_episode_boundaries_and_exact_zero(self):
+        def episodes(points, **options):
+            r = evaluate([Mark(ms,D(value),D(0)) for ms,value in points],closed=True,**options)
+            return r["longest_loss_ms"], r["longest_start_index"], r["longest_end_index"]
+        points = [(0,-1),(2,0),(3,-2),(5,-3),(8,0),(8,-1),(13,1)]
+        self.assertEqual(episodes(points), (5,2,4))
+        self.assertEqual(episodes(points[:-1]+[(15,-1)]), (7,5,None))
+        self.assertEqual(episodes(points,complete=False), (None,None,None))
+        self.assertEqual(episodes(points,ordered=False), (None,None,None))
+        self.assertEqual(episodes([(0,0),(1,1)]), (0,None,None))
+        self.assertEqual(episodes([(0,"-0.001"),(0,1)]), (0,0,1))
+
     def test_invalid_cutoff(self):
         with self.assertRaises(ValueError):
             evaluate(reference()[::-1],closed=True)

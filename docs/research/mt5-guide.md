@@ -82,6 +82,89 @@
 | Ордер и его исполнения в истории | [HISTORY-07](history-order-results.md#mt5-guide) |
 | Период регистрации и распределение интервалов | [HISTORY-08](history-distribution-results.md#mt5-guide) |
 | Сдвиг медианы по учебным ордерам | [HISTORY-09](history-shift-results.md#mt5-guide) |
+| Котировки на границах исполнения | [HISTORY-10](history-quotes-results.md#mt5-guide) |
+| Покрытие спреда в окнах задержки | [HISTORY-11](history-spreads-results.md#mt5-guide) |
+| Цена первой сделки по окнам | [HISTORY-12](history-prices-results.md#mt5-guide) |
+| Исполнение в ежедневном обзоре | [HISTORY-13](history-overview-results.md#mt5-guide) |
+| Входы и выходы в обзоре исполнения | [HISTORY-14](history-legs-results.md#mt5-guide) |
+| Ценовые MAE/MFE закрытых позиций | [HISTORY-15](history-excursions-results.md#mt5-guide) |
+| Распределение MAE/MFE закрытых позиций | [HISTORY-16](history-ranges-results.md#mt5-guide) |
+| Денежный путь закрытой позиции | [HISTORY-17](history-money-results.md#mt5-guide) |
+| Время в убытке и удержание прибыли | [HISTORY-18](history-capture-results.md#mt5-guide) |
+| Риск прибыльных позиций | [HISTORY-19](history-winners-results.md#mt5-guide) |
+| Предварительные MAE/MFE открытых позиций | [HISTORY-20](history-open-results.md#mt5-guide) |
+| Сверка плавающего результата | [HISTORY-21](history-reconcile-results.md#mt5-guide) |
+| Плавающий результат за период | [HISTORY-22](history-floating-results.md#mt5-guide) |
+| Сверка Balance и Equity за период | [HISTORY-23](history-period-check-results.md#mt5-guide) |
+| Наблюдаемая просадка счёта | [HISTORY-24](history-drawdown-results.md#mt5-guide) |
+| Восстановление после просадки счёта | [HISTORY-25](history-episode-results.md#mt5-guide) |
+| Открытый риск в обзоре | [HISTORY-26](history-open-risk-results.md#mt5-guide) |
+| Вклад от торговли по позициям | [HISTORY-27](history-contribution-results.md#mt5-guide) |
+| Сравнение групп и советников | [HISTORY-28](history-comparison-results.md#mt5-guide) |
+| Качество данных за период | [HISTORY-29](history-quality-results.md#mt5-guide) |
+| Дневная сводка и исторический срез | [HISTORY-30](history-day-results.md#mt5-guide) |
+| Подробный отчёт по выбору | [HISTORY-31](history-report-results.md#mt5-guide) |
+| Обобщённая сводка по выбору | [HISTORY-32](history-summary-results.md#mt5-guide) |
+| Восстановление дневного обзора | [HISTORY-33](history-preferences-results.md#mt5-guide) |
+| Расшифровка пересечений групп | [HISTORY-34](history-overlap-results.md#mt5-guide) |
+| Состав проведённой суммы за период | [HISTORY-35](history-booked-results.md#mt5-guide) |
+| Ордера от 500 мс в сводке | [HISTORY-36](history-thresholds-results.md#mt5-guide) |
+| Задержки по Magic и инструментам | [HISTORY-37](history-profiles-results.md#mt5-guide) |
+| Котировки в списке задержек | [HISTORY-38](history-order-quotes-results.md#mt5-guide) |
+| Риск прибыльных закрытий в обзоре | [HISTORY-39](history-winner-overview-results.md#mt5-guide) |
+| Время в убытке у прибыльных позиций | [HISTORY-40](history-loss-episodes-results.md#mt5-guide) |
+| Издержки по Magic и группам | [HISTORY-41](history-group-costs-results.md#mt5-guide) |
+| Сравнение инструментов в обзоре | [HISTORY-42](history-symbols-results.md#mt5-guide) |
+| Наблюдаемая просадка в дневной сводке | [HISTORY-43](history-daily-drawdown-results.md#mt5-guide) |
+| Пробой уровня в истории ордеров | [HISTORY-44](history-stops-results.md#mt5-guide) |
+| Автономный каталог учебных примеров | [HISTORY-45](history-lab-results.md#mt5-guide) |
+| Сравнение исполнения с базовым периодом | [HISTORY-46](history-window-comparison-results.md#mt5-guide) |
+| Состав просадки по снимкам счёта | [HISTORY-47](history-account-change-results.md#mt5-guide) |
+| Время ответа и история исполнения | [HISTORY-48](history-response-results.md#mt5-guide) |
+| Состояние источников в сводке дня | [HISTORY-49](history-sources-results.md#mt5-guide) |
+| Уровни SL и TP в истории позиции | [HISTORY-50](history-levels-results.md#mt5-guide) |
+| Котировка перед исполнением в сводке дня | [HISTORY-51](history-fill-quotes-results.md#mt5-guide) |
+| Ручное уточнение версий и SET | [HISTORY-52](history-assignments-results.md#mt5-guide) |
+| Сверка автономной сводки с архивом сделок | [HISTORY-53](history-archive-results.md#mt5-guide) |
+| Сравнение сводок после исправления комиссии | [HISTORY-54](history-correction-results.md#mt5-guide) |
+| Отчёты по двум редакциям сводки | [HISTORY-55](history-revision-reports-results.md#mt5-guide) |
+| Сверка архива за два дня | [HISTORY-56](history-period-archive-results.md#mt5-guide) |
+| Позиция на конец выбранного периода | [HISTORY-57](history-position-cutoff-results.md#mt5-guide) |
+| Предупреждение о свопе в отчёте | [HISTORY-63](history-swap-warning-results.md#mt5-guide) |
+| Сводка по выгрузке Tickmill | [HISTORY-64](history-imported-day-results.md#mt5-guide) |
+| Локальная база Tickmill | [HISTORY-65](history-local-store-results.md#mt5-guide) |
+| Давность выгрузки | [HISTORY-66](history-export-status-results.md#mt5-guide) |
+| Изменения между выгрузками | [HISTORY-67](history-changes-results.md#mt5-guide) |
+| Проводки и издержки по символам, Magic и группам | [HISTORY-68](history-imported-costs-results.md#mt5-guide) |
+| Повторное использование неизменившихся дней | [HISTORY-69](history-shared-days-results.md#mt5-guide) |
+| Восстановление рабочего вида Tickmill | [HISTORY-70](history-export-preferences-results.md#mt5-guide) |
+| Локальный просмотр с автообновлением | [HISTORY-71](history-local-viewer-results.md#mt5-guide) |
+| Просадка по проводкам одной миллисекунды | [HISTORY-72](history-booked-decline-results.md#mt5-guide) |
+| Переключение аналитики без перерисовки обзора | [HISTORY-73](history-comparison-performance-results.md#mt5-guide) |
+| Периодическое чтение демоистории v2 | [HISTORY-74](history-demo-observer-results.md#mt5-guide) |
+| Хранение неизменных ордеров между снимками v2 | [HISTORY-75](history-shared-timing-results.md#mt5-guide) |
+| Причины выхода и чистый итог закрытых позиций | [HISTORY-76](history-closure-groups-results.md#mt5-guide) |
+| Изменение Equity между снимками счёта | [HISTORY-77](history-observed-equity-results.md#mt5-guide) |
+| Контроль давности сигнала наблюдателя | [HISTORY-78](history-observer-age-results.md#mt5-guide) |
+| Сохранение версий без открытого просмотра | [HISTORY-79](history-observer-archive-results.md#mt5-guide) |
+| Проверка состава ордеров и доступных интервалов | [HISTORY-80](history-order-coverage-results.md#mt5-guide) |
+| Поиск по номеру MT5 во всей выгрузке | [HISTORY-81](history-ticket-lookup-results.md#mt5-guide) |
+| Открытые позиции по владельцу, символу и направлению | [HISTORY-82](history-open-directions-results.md#mt5-guide) |
+| Один сборщик на локальную историю v2 | [HISTORY-83](history-collector-lock-results.md#mt5-guide) |
+| Приём при чтении и пересчёте в отдельном процессе | [PUB-02](publication-process-results.md#mt5-guide) |
+| Исправление во время расчёта | [PUB-01](publication-results.md#mt5-guide) |
+| Номера MT5 без округления и дубликатов | [HISTORY-84](history-identifiers-results.md#mt5-guide) |
+| Два снимка и ордера без исполнений | [HISTORY-85](history-pair-results.md#mt5-guide) |
+| Короткие интервалы и статусы ордеров | [HISTORY-86](history-order-details-results.md#mt5-guide) |
+| Обновления Tickmill-Demo через наблюдателя | [HISTORY-87](history-observer-live-results.md#mt5-guide) |
+| Восстановление наблюдения на имитаторе | [HISTORY-88](history-observer-recovery-results.md#mt5-guide) |
+| Сравнение с первой публикацией | [HISTORY-89](history-observation-summary-results.md#mt5-guide) |
+| Точность десятичных значений выгрузки | [HISTORY-90](history-precision-results.md#mt5-guide) |
+| Два переноса и частичная проводка свопа | [HISTORY-62](history-daily-swaps-results.md#mt5-guide) |
+| Денежный путь открытой позиции и перенос свопа | [HISTORY-61](history-open-money-results.md#mt5-guide) |
+| Риск в исторической описи | [HISTORY-60](history-inventory-risk-results.md#mt5-guide) |
+| Денежный путь на историческом срезе | [HISTORY-59](history-period-money-results.md#mt5-guide) |
+| MAE и MFE на историческом срезе | [HISTORY-58](history-period-path-results.md#mt5-guide) |
 | Экстремумы тиков, Bid/Ask и оценка по спреду свечи | [ADAPT-01](adaptive-excursion-results.md#mt5-guide) |
 | Первый тик достижения экстремума | [ADAPT-02](adaptive-hit-results.md#mt5-guide) |
 | Сопоставление действий с журналом исполнения | [LAT-03](journal-latency-results.md#mt5-guide) |
