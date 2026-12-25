@@ -1,8 +1,8 @@
-# TradeScope · MetaTrader 5 portfolio analytics
+# Praxis Trading · MetaTrader 5 portfolio analytics
 
 [Русская версия](README.md)
 
-**Which Expert Advisor made a profit? How much drawdown did it take? When did order execution slow down?** TradeScope is an interactive, offline dashboard prototype for MetaTrader 5 portfolios. Explore results by EA or group, grid basket risk, and execution delays down to individual orders. The demo uses synthetic data and does not require an account or a connection to a trading terminal.
+**Which Expert Advisor made a profit? How much drawdown did it take? When did order execution slow down?** Praxis Trading (formerly TradeScope) is an interactive, offline dashboard prototype for MetaTrader 5 portfolios. Explore results by EA or group, grid basket risk, and execution delays down to individual orders. The demo uses synthetic data and does not require an account or a connection to a trading terminal.
 
 **This project is under development.** A dashboard prototype and research material are available. A production server and continuous monitoring have not been deployed.
 
@@ -13,8 +13,8 @@
 Node.js is required to build the demo. No packages, terminal connection, or account credentials are needed.
 
 ```sh
-git clone https://github.com/5nail000/TradeScope.git
-cd TradeScope
+git clone https://github.com/5nail000/Praxis-Trading.git "Praxis Trading"
+cd "Praxis Trading"
 node prototype/scripts/build.cjs
 ```
 
@@ -49,7 +49,7 @@ The HTML dashboard works offline and contains synthetic data. MetaTrader 5 is no
 
 ## License
 
-TradeScope is distributed under the [Apache License 2.0](LICENSE). The license permits use, modification, and redistribution subject to its terms. It includes an express patent grant from contributors and does not grant trademark rights. Include a copy of the license and retain applicable notices when distributing copies or derivative works.
+Praxis Trading is distributed under the [Apache License 2.0](LICENSE). The license permits use, modification, and redistribution subject to its terms. It includes an express patent grant from contributors and does not grant trademark rights. Include a copy of the license and retain applicable notices when distributing copies or derivative works.
 
 ## Maintainer and contributions
 
