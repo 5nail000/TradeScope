@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="384" viewBox="0 0 1280 384" role="img" aria-labelledby="title desc">
+  <title id="title">GRID-01 · DEMO / SYNTHETIC DATA · USD</title>
+  <desc id="desc">300 ms · +400 USD. 700 ms · −116 USD. 400 − (−116) = 516 USD. 800 ms · +154 USD.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".15"><stop stop-color="#071420"/><stop offset=".52" stop-color="#092338"/><stop offset="1" stop-color="#09182b"/></linearGradient>
+    <linearGradient id="area" x2="0" y2="1"><stop stop-color="#20ecca" stop-opacity=".3"/><stop offset="1" stop-color="#20ecca" stop-opacity="0"/></linearGradient>
+    <linearGradient id="dip" x2="0" y2="1"><stop stop-color="#f8ac4c" stop-opacity=".05"/><stop offset="1" stop-color="#f8ac4c" stop-opacity=".29"/></linearGradient>
+    <radialGradient id="aqua"><stop stop-color="#6bffe0" stop-opacity=".68"/><stop offset="1" stop-color="#18e6db" stop-opacity="0"/></radialGradient>
+    <radialGradient id="amber"><stop stop-color="#ffbb73" stop-opacity=".71"/><stop offset="1" stop-color="#ff9859" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#night)" d="M0 0H1280V384H0Z"/>
+  <g fill="none" stroke="#6ab0c9">
+    <path d="M80 74V319M220 74V319M360 74V319M500 74V319M640 74V319M780 74V319M892 74V319M1060 74V319M1200 74V319" opacity=".21" stroke-dasharray="4 5"/>
+    <path d="M80 74H1200M80 152H1200M80 308H1200" opacity=".17" stroke-dasharray="4 5"/>
+    <path d="M80 230H1200" opacity=".59" stroke-width="1.7"/>
+    <path d="M80 327H1200" opacity=".37"/>
+  </g>
+  <path d="M80 230L220 191L360 230L500 74L640 127.04L780 146.54L892 119.24L1060 275.24L1200 169.94V230H80Z" fill="url(#area)"/>
+  <path fill="url(#dip)" d="M500 74L640 127.04L780 146.54L892 119.24L1060 275.24V74Z"/>
+  <g stroke="#ffb867" fill="none">
+    <path d="M500 74H1060" stroke-width="1.9" stroke-dasharray="6 6"/>
+    <path d="M1060 79V258M1052 90L1060 78 1068 90M1052 246L1060 258 1068 246" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/>
+  </g>
+  <path d="M80 230L220 191L360 230L500 74L640 127.04L780 146.54L892 119.24L1060 275.24L1200 169.94" stroke="#49f2d1" stroke-width="4.2" stroke-linejoin="round" fill="none"/>
+  <g stroke="#79ebdb" stroke-width="2.7" fill="#0a2234">
+    <circle cx="80" cy="230" r="5.4"/>
+    <circle cx="220" cy="191" r="5.4"/>
+    <circle cx="360" cy="230" r="5.4"/>
+    <circle cx="500" cy="74" r="31" fill="url(#aqua)" stroke="none"/>
+    <circle cx="500" cy="74" r="7.6" fill="#55ffdf" stroke="#f6fffc"/>
+    <circle cx="640" cy="127.04" r="5.4"/>
+    <circle cx="780" cy="146.54" r="5.4"/>
+    <circle cx="892" cy="119.24" r="5.4"/>
+    <circle cx="1060" cy="275.24" r="31" fill="url(#amber)" stroke="none"/>
+    <circle cx="1060" cy="275.24" r="7.6" fill="#ffb665" stroke="#f6fffc"/>
+    <circle cx="1200" cy="169.94" r="31" fill="url(#aqua)" stroke="none"/>
+    <circle cx="1200" cy="169.94" r="7.6" fill="#55ffdf" stroke="#f6fffc"/>
+  </g>
+  <g font-family="Arial, Liberation Sans, sans-serif" text-anchor="middle" font-size="23" fill="#aecadd">
+    <text x="42" y="238">0</text>
+    <text x="43" y="49" text-anchor="start" font-weight="600" letter-spacing="1.9" fill="#c9e3f0">GRID-01 · DEMO</text>
+    <text x="80" y="362">0</text>
+    <text x="220" y="362">100</text>
+    <text x="360" y="362">200</text>
+    <text x="500" y="362">300</text>
+    <text x="640" y="362">400</text>
+    <text x="780" y="362">500</text>
+    <text x="892" y="362">580</text>
+    <text x="1060" y="362">700</text>
+    <text x="1200" y="362">800</text>
+    <text x="1250" y="362">ms</text>
+    <g font-weight="600" font-size="30" fill="#80fee6">
+      <text x="500" y="51">+400</text>
+      <text x="1190" y="146">+154</text>
+      <text x="984" y="288" fill="#ffbe79">−116</text>
+      <text x="971" y="110" font-size="31" fill="#ffca8c">516 USD</text>
+    </g>
+    <text x="1200" y="49" text-anchor="end" letter-spacing="2">USD</text>
+  </g>
+</svg>
